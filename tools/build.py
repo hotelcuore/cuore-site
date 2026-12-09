@@ -144,7 +144,7 @@ def build(lang, key):
     os.makedirs(path, exist_ok=True)
     body = body.replace('href="#line"', 'href="https://lin.ee/pwn1j9kv" target="_blank" rel="noopener"')
     body = body.replace('href="#instagram"', 'href="https://www.instagram.com/lakesidehotels_kuore/" target="_blank" rel="noopener"')
-    body = body.replace('© 有限会社サード', '© 有限会社3rd')
+    body = body.replace('© 有限会社サード', '© 3rd Co., Ltd.')
     open(path + 'index.html', 'w').write(head + body.strip() + tail)
 
 for lang in ('ja', 'en'):
