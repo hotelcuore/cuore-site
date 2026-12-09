@@ -63,8 +63,8 @@ a{color:#17211f}a:hover{color:#123d47}
 </header>
 
 <section id="top" aria-label="Lake Sohara" style="position: relative; height: 760px; overflow: hidden; background: #a9bcc4">
-  <video autoplay="" muted="" loop="" playsinline="" poster="/assets/img/d4ae137c2e67a4d9877a36348380eba9.jpg" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><source src="/assets/img/bad5fe16aae38affdf59abab89c6695f.mp4" type="video/mp4"></video>
-  <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,30,36,0.45) 0%, rgba(10,30,36,0) 30%, rgba(10,30,36,0) 60%, rgba(10,30,36,0.35) 100%)"></div>
+  <video autoplay muted loop playsinline preload="auto" disablepictureinpicture poster="/assets/img/d4ae137c2e67a4d9877a36348380eba9.jpg" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><source src="/assets/img/bad5fe16aae38affdf59abab89c6695f.mp4" type="video/mp4"></video>
+  <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,30,36,0.45) 0%, rgba(10,30,36,0) 30%, rgba(10,30,36,0) 60%, rgba(10,30,36,0.35) 100%)"></div>
   <div class="wrap" style="position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 150px; color: #ffffff">
     <h1 style="margin: 0; font-family: 'Zen Old Mincho', serif; font-weight: 500; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.3; letter-spacing: 0.02em">By the lake,<br>in every season.</h1>
     <p style="margin: 14px 0 0; font-size: 16px; letter-spacing: 0.04em; opacity: 0.92">湖のほとりで、季節と過ごす。</p>
@@ -308,6 +308,16 @@ document.querySelectorAll('[role=search]').forEach(function (box) {
   }
   box.addEventListener('change', upd); box.addEventListener('input', upd); upd();
 });
+</script>
+<script>
+(function () {
+  var v = document.querySelector('#top video'); if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  play();
+  ['touchstart', 'click', 'scroll'].forEach(function (ev) { window.addEventListener(ev, play, { once: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
+})();
 </script>
 </body>
 </html>

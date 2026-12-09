@@ -222,3 +222,23 @@ for lang in ('ja', 'en'):
             s, n = re.subn(r'(<div style="display: flex; align-items: center; gap: 20px">)', lambda m: m.group(1) + menu_html(lang, col, False), s, count=1); assert n == 1, (key, lang)
         open(p, 'w').write(s)
 print('nav done')
+
+# ---- hero video: let a tap start it when the browser blocks autoplay (e.g. iPhone low power mode) ----
+VJS = """<script>
+(function () {
+  var v = document.querySelector('#top video'); if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+  function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  play();
+  ['touchstart', 'click', 'scroll'].forEach(function (ev) { window.addEventListener(ev, play, { once: true, passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
+})();
+</script>"""
+for lang in ('ja', 'en'):
+    p = OUT + '/' + ('en/' if lang == 'en' else '') + 'index.html'
+    s = open(p).read()
+    s, n = re.subn(r'<video autoplay="" muted="" loop="" playsinline=""', '<video autoplay muted loop playsinline preload="auto" disablepictureinpicture', s, count=1); assert n == 1, lang
+    s, n = re.subn(r'(</video>\s*<div style="position: absolute; inset: 0;)', r'\1 pointer-events: none;', s, count=1); assert n == 1, lang
+    s = s.replace('</body>', VJS + '\n</body>', 1)
+    open(p, 'w').write(s)
+print('video done')
