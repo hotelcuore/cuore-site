@@ -283,3 +283,28 @@ for lang in ('ja', 'en'):
     for key in PAGES:
         add_sns(OUT + '/' + ('en/' if lang == 'en' else '') + PAGES[key][0] + 'index.html', lang)
 print('sns done')
+
+# ---- home: Google reviews block just above Access ----
+GV = 'https://g.page/r/Cdur5es5evftEBM'
+GW = 'https://g.page/r/Cdur5es5evftEBM/review'
+REV = {
+    'ja': ('お客様の声', 'Googleの口コミ', 'ご宿泊いただいた方の感想は、Googleの口コミでご覧いただけます。お泊まりのあとに、ひとことお寄せいただけるとうれしいです。', '口コミを見る', '口コミを書く'),
+    'en': ('Guest reviews', 'Reviews on Google', 'Read what our guests say on Google. If you have stayed with us, we would love to hear a few words from you.', 'Read reviews', 'Write a review'),
+}
+def add_reviews(path, lang):
+    s = open(path).read()
+    if 'id="reviews"' in s: return
+    h, sub, body, b1, b2 = REV[lang]
+    blk = ('<section id="reviews" aria-label="%s" style="padding: 96px 0">\n  <div class="wrap" style="max-width: 760px; text-align: center">\n'
+           '    <p style="margin: 0 0 8px; font-size: 13px; letter-spacing: 0.12em; color: #5b6866">%s</p>\n'
+           '    <h2 style="margin: 0 0 16px; font-family: \'Zen Old Mincho\', serif; font-weight: 500; font-size: 32px">%s</h2>\n'
+           '    <p style="margin: 0 0 32px; color: #4a5654">%s</p>\n'
+           '    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap">'
+           '<a href="%s" target="_blank" rel="noopener" style="display: inline-block; min-width: 180px; padding: 14px 24px; border: 1px solid #123d47; color: #123d47; text-decoration: none; font-size: 14px; font-weight: 600">%s</a>'
+           '<a href="%s" target="_blank" rel="noopener" style="display: inline-block; min-width: 180px; padding: 14px 24px; background: #123d47; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600">%s</a></div>\n'
+           '  </div>\n</section>\n\n') % (h, sub, h, body, GV, b1, GW, b2)
+    s, n = re.subn(r'(<section id="access")', lambda m: blk + m.group(1), s, count=1); assert n == 1, path
+    open(path, 'w').write(s)
+for lang in ('ja', 'en'):
+    add_reviews(OUT + '/' + ('en/' if lang == 'en' else '') + 'index.html', lang)
+print('reviews done')
