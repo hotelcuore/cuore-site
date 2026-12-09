@@ -34,6 +34,7 @@ a{color:#17211f}a:hover{color:#123d47}
 @media (max-width:560px){.g3,.g4{grid-template-columns:minmax(0,1fr)}.bar{flex-direction:column;align-items:stretch!important}}
 @media (max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
+<style>.mmenu{position:relative}.mmenu.mobile{display:none}@media (max-width:900px){.mmenu.mobile{display:block}}.mmenu summary{list-style:none;cursor:pointer;font-size:13px;padding:8px 2px}.mmenu summary::-webkit-details-marker{display:none}.mmenu .panel{position:absolute;right:0;top:40px;background:#ffffff;box-shadow:0 8px 24px rgba(0,0,0,0.16);min-width:230px;padding:8px 0;z-index:20}.mmenu .panel a{display:block;padding:12px 20px;color:#17211f;text-decoration:none;font-size:15px}.mmenu .panel a:hover{background:#f1f4f1}.mmenu summary,header a[target=_blank]{white-space:nowrap}.mmenu .panel .plang{display:none}@media (max-width:560px){.hlang{display:none!important}.mmenu .panel .plang{display:block;border-top:1px solid #e4e8e6}header a[target=_blank]{padding:10px 14px!important;font-size:13px!important}header a > span + span{display:none}}</style>
 </head>
 <body>
 <div style="width: 100%; font-size: 16px; line-height: 1.8">
@@ -51,9 +52,11 @@ a{color:#17211f}a:hover{color:#123d47}
       <a href="/en/dogs/" style="color: #ffffff; text-decoration: none">Dogs</a>
       <a href="#seasons" style="color: #ffffff; text-decoration: none">Seasons</a>
       <a href="#access" style="color: #ffffff; text-decoration: none">Access</a>
-    </nav>
+    <a href="/en/tour/" style="color: #ffffff; text-decoration: none">Tour</a>
+      <a href="/en/faq/" style="color: #ffffff; text-decoration: none">FAQ</a>
+      </nav>
     <div style="display: flex; align-items: center; gap: 16px">
-      <a href="/" style="color: #ffffff; font-size: 13px; text-decoration: none">EN / 日本語</a>
+      <a class="hlang" href="/" style="color: #ffffff; font-size: 13px; text-decoration: none">EN / 日本語</a><details class="mmenu mobile"><summary style="color: #ffffff">Menu</summary><nav class="panel" aria-label="Menu"><a href="/en/">Home</a><a href="/en/rooms/">Rooms</a><a href="/en/dogs/">Staying with pets</a><a href="/en/experience/">Dining, sauna & lake</a><a href="/en/tour/">Nature tour</a><a href="/en/faq/">FAQ</a><a href="/en/#access">Access</a><a class="plang" href="/" lang="ja">日本語</a></nav></details>
       <a href="https://script.google.com/macros/s/AKfycbxIJPOIJW3tJWaDmjMEChXwtmYRNz1wgjLwrcbSN8sT3iAa0bHmTGbAqKNr3puPiOL7Gw/exec?lang=en" target="_blank" rel="noopener" style="background: #ffffff; color: #123d47; text-decoration: none; font-size: 14px; font-weight: 600; padding: 12px 22px; border-radius: 2px">Book</a>
     </div>
   </div>
@@ -266,7 +269,7 @@ a{color:#17211f}a:hover{color:#123d47}
 </section>
 
 <footer style="padding: 72px 0 48px; background: #0e2f37; color: #cfdcda; font-size: 14px">
-  <div class="wrap">
+  <div class="wrap"><nav aria-label="Site pages" style="display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 32px; font-size: 14px"><a href="/en/" style="color: #cfdcda; text-decoration: none">Home</a> <a href="/en/rooms/" style="color: #cfdcda; text-decoration: none">Rooms</a> <a href="/en/dogs/" style="color: #cfdcda; text-decoration: none">Staying with pets</a> <a href="/en/experience/" style="color: #cfdcda; text-decoration: none">Dining, sauna & lake</a> <a href="/en/tour/" style="color: #cfdcda; text-decoration: none">Nature tour</a> <a href="/en/faq/" style="color: #cfdcda; text-decoration: none">FAQ</a> <a href="/en/#access" style="color: #cfdcda; text-decoration: none">Access</a></nav>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-bottom: 48px">
       <div>
         <div style="font-family: 'Zen Old Mincho', serif; font-size: 28px; color: #ffffff">Cuore</div>
