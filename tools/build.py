@@ -52,7 +52,21 @@ def faq_ld(body, lang):
 SEARCH_JS = """<script>
 document.querySelectorAll('[role=search]').forEach(function (box) {
   var a = box.querySelector('a[data-base]'); if (!a) return;
+  var ai = box.querySelector('[name=arr]'), di = box.querySelector('[name=dep]');
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var now = new Date(), today = ymd(now);
+  if (ai) ai.min = today;
+  if (di) di.min = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  function fix() {
+    if (ai && ai.value && ai.value < today) ai.value = '';
+    if (ai && di && ai.value) {
+      var p = ai.value.split('-'), next = ymd(new Date(+p[0], +p[1] - 1, +p[2] + 1));
+      di.min = next; if (di.value && di.value < next) di.value = next;
+    }
+    if (di && di.value && di.value < di.min) di.value = '';
+  }
   function upd() {
+    fix();
     var q = [], v = function (n) { var el = box.querySelector('[name=' + n + ']'); return el ? el.value : ''; };
     if (v('arr')) q.push('arr=' + v('arr')); if (v('dep')) q.push('dep=' + v('dep'));
     if (v('pets') && v('pets') !== '0') q.push('pets=' + v('pets'));
