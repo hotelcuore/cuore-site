@@ -251,6 +251,7 @@ LN = 'https://lin.ee/pwn1j9kv'
 IG_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>'
 LN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.2-9 7.2 0 3.6 3.2 6.6 7.5 7.1l-.4 2.7 3.6-2.8c4.2-.6 7.3-3.5 7.3-7 0-4-4-7.2-9-7.2z"/><path d="M7.6 9v3.6h1.8M11 9v3.6M13 12.6V9l2.4 3.6V9M18.6 9h-1.8v3.6h1.8M16.8 10.8h1.6" stroke-width="1.3"/></svg>'
 SCSS = '<style>.sns{display:flex;align-items:center;gap:14px}.sns a{display:flex;line-height:0}.sns svg{width:21px;height:21px}.hlang{white-space:nowrap}header .sns a[target=_blank]{padding:0!important}@media (max-width:560px){.hlang{display:inline!important;font-size:12px!important}.sns{gap:10px}.sns svg{width:19px;height:19px}header .wrap > div{gap:10px!important}}</style>'
+XCSS = '<style>@media (max-width:560px){.hlang[data-s]{font-size:0!important}.hlang[data-s]::after{content:attr(data-s);font-size:12px;letter-spacing:0.04em}header .wrap > a > span:first-child{font-size:25px!important}}</style>'
 def add_sns(path, lang):
     s = open(path).read()
     if 'class="sns"' in s: return
@@ -260,7 +261,8 @@ def add_sns(path, lang):
             IG, col, IG_SVG, LN, 'LINE公式アカウント' if lang == 'ja' else 'LINE official account', col, LN_SVG)
         return a + m.group(1)
     s, n = re.subn(r'(<a class="hlang" href="[^"]*"(?: lang="[a-z]+")? style="color: (#[0-9a-f]{6});)', rep, s, count=1); assert n == 1, path
-    s = s.replace('</head>', SCSS + '\n</head>', 1)
+    s = re.sub(r'<a class="hlang" ', '<a class="hlang" data-s="%s" ' % ('JP' if lang == 'en' else 'EN'), s, count=1)
+    s = s.replace('</head>', SCSS + XCSS + '\n</head>', 1)
     open(path, 'w').write(s)
 for lang in ('ja', 'en'):
     for key in PAGES:
