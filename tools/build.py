@@ -32,7 +32,7 @@ def rel(lang, key):
     return '/' + ('en/' if lang == 'en' else '') + PAGES[key][0]
 
 HOTEL = {
- "@context": "https://schema.org", "@type": "Hotel", "name": "Lakeside Hotel Cuore", "sameAs": ["https://www.instagram.com/lakesidehotels_kuore/"],
+ "@context": "https://schema.org", "@type": "Hotel", "name": "Lakeside Hotel Cuore", "sameAs": ["https://www.instagram.com/lakesidehotels_kuore/", "https://line.me/R/ti/p/@934lppwe"],
  "alternateName": ["Lakeside Hotels Kuore", "湖畔のホテル クオレ", "クオレ"],
  "url": DOMAIN + "/", "telephone": "+81-241-32-3536", "email": "info@hotelcuore.jp",
  "address": {"@type": "PostalAddress", "postalCode": "969-2701", "addressRegion": "福島県", "addressLocality": "耶麻郡北塩原村", "streetAddress": "檜原曽原山1096-442", "addressCountry": "JP"},
@@ -142,6 +142,7 @@ def build(lang, key):
     body = re.sub(r'<img [^>]*>', lazy, body)
     path = OUT + '/' + ('en/' if lang == 'en' else '') + PAGES[key][0]
     os.makedirs(path, exist_ok=True)
+    body = body.replace('href="#line"', 'href="https://line.me/R/ti/p/@934lppwe" target="_blank" rel="noopener"')
     body = body.replace('href="#instagram"', 'href="https://www.instagram.com/lakesidehotels_kuore/" target="_blank" rel="noopener"')
     open(path + 'index.html', 'w').write(head + body.strip() + tail)
 
