@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サウナの予約｜Lakeside Hotel Cuore</title>
+<meta name="description" content="Lakeside Hotel Cuore のサウナ予約（宿泊者・日帰り）。Sauna booking.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://hotelcuore.jp/reserve/sauna/">
+
+<style>
+  :root { --bg: #f6f4ef; --card: #fff; --ink: #1f2a24; --muted: #6b746e; --line: #dcd8cf; --green: #2f4a3a; --wood: #a5794f; --err: #b3261e; --pick: #e3efe6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; line-height: 1.6; }
+  header { background: var(--green); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .lang button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+  .lang button.on { background: #fff; color: var(--green); }
+  main { max-width: 720px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 0 0 8px; color: var(--green); }
+  .note { color: var(--muted); font-size: 13px; }
+  ul.note { padding-left: 18px; margin: 6px 0; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+  input, select, textarea { width: 100%; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  textarea { min-height: 60px; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+  .chk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  button.btn { background: var(--green); color: #fff; border: 0; border-radius: 8px; padding: 11px 16px; font-size: 16px; cursor: pointer; width: 100%; }
+  button.btn:disabled { background: #9aa59e; }
+  button.sm { background: #fff; color: var(--green); border: 1px solid var(--green); border-radius: 8px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+  .err { color: var(--err); font-size: 14px; margin-top: 8px; min-height: 1em; }
+  table.g { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.g th, table.g td { border: 1px solid var(--line); padding: 4px; text-align: center; }
+  table.g th { background: #faf9f6; font-weight: 600; font-size: 12px; }
+  table.g td.d { text-align: left; white-space: nowrap; font-size: 13px; }
+  table.g td.d.sat { color: #2b5ea7; } table.g td.d.sun { color: var(--err); }
+  .s { display: block; width: 100%; border: 0; border-radius: 6px; padding: 6px 0; font-size: 16px; background: transparent; color: var(--muted); }
+  .s.ok { color: var(--green); font-weight: 700; cursor: pointer; background: #f3f8f4; }
+  .s.ok:hover { background: var(--pick); }
+  .s.on { background: var(--green); color: #fff; }
+  .s.mine { color: var(--wood); font-size: 12px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .total { font-size: 18px; font-weight: 700; color: var(--green); }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; font-size: 14px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <div class="lang"><button id="bJa" onclick="setLang('ja')">日本語</button> <button id="bEn" onclick="setLang('en')">English</button></div>
+</header>
+<main id="app"><div class="card">読み込み中…</div></main>
+
+<script>
+/* Apps Script の google.script.run と同じ書き方で、hotelcuore.jp から予約システムを呼ぶ */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxIJPOIJW3tJWaDmjMEChXwtmYRNz1wgjLwrcbSN8sT3iAa0bHmTGbAqKNr3puPiOL7Gw/exec', FNS = ["getPublicConfig", "getAvailability", "createRequest", "getSaunaPublic", "getSaunaGuest", "createSaunaRequest"];
+  function call(fn, args, ok, ng) {
+    fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) { if (ok) ok(d.result); } else if (ng) ng(new Error((d && d.error) || 'error')); })
+      .catch(function (e) { if (ng) ng(e); });
+  }
+  function runner(ok, ng) {
+    var o = {
+      withSuccessHandler: function (h) { return runner(h, ng); },
+      withFailureHandler: function (h) { return runner(ok, h); }
+    };
+    FNS.forEach(function (n) { o[n] = function () { call(n, Array.prototype.slice.call(arguments), ok, ng); }; });
+    return o;
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+var QS = new URLSearchParams(location.search);
+function qsDate(k) { var v = QS.get(k) || ''; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+</script>
+<script>
+window.onerror = function (m, s, l) { document.getElementById('app').innerHTML = '<div class="card">Error: ' + m + ' (' + l + ')</div>'; };
+</script>
+<script>
+var lang = QS.get('lang') === 'en' ? 'en' : 'ja';
+var token = String(QS.get('t') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+var mode = token ? 'guest' : 'day';
+var last4 = '', cfg = null, guest = null, start = '', picks = [], form = {}, done = null;
+
+var T = {
+  ja: {
+        ttl: 'Lakeside Hotel Cuore サウナ', intro: '木造サウナを、1枠1組の貸切でご利用いただけます（最大{cap}名。{cap}名を超える場合は、お電話でご相談ください）。',
+    dayTitle: '日帰りサウナのご予約', guestTitle: 'ご宿泊の方のサウナ予約',
+    dayPrice: '料金（1人あたり・税込）：1名 {p1}円／2名 {p2}円／3〜4名 {p3}円／5名以上 {p5}円',
+    guestPrice: '料金（1人あたり・税込）：1枠 {g1}円（1名利用 {g1s}円）／2枠 {g2}円（1名利用 {g2s}円）。2枠は同じ日でも別の日でもかまいません。',
+    dayNotes: ['サウナ（約3時間）の後、館内ラウンジでご入浴・ご休憩（約1時間）いただけます。', 'お支払いはキャッシュレス決済のみです。', 'ご予約時間の20分前から、1号館で受付をいたします。'],
+    pick: '時間帯を選ぶ', pickNote: '○を押して選んでください。もう一度押すと取り消せます。', prev: '← 前へ', next: '次へ →',
+    legend: '○ 空き　× 埋まり・受付終了', legendG: '○ 空き　× 埋まり・受付終了　－ ご宿泊日程の外　済 お申込済み',
+    youPick: '選んだ時間帯', none: 'まだ選ばれていません', maxDay: '日帰りは1回につき1枠です。', maxGuest: 'Webからのお申込は、ご宿泊1件につき2枠までです。',
+    people: '人数', name: 'お名前', kana: 'ふりがな', phone: 'お電話番号', email: 'メールアドレス（確定のご連絡に使います）',
+    rental: 'レンタル（任意）', hat: 'サウナハット（{p}円）', poncho: 'ポンチョ（{p}円）', towel: 'バスタオル（{p}円）', set: 'ハット・ポンチョのセット（{p}円）',
+    yuami: '湯浴み着（{p}円・1着のみ）', note: 'ご要望（任意）', estimate: '料金の目安', taxNote: '税込。確定時に変わる場合があります。',
+    policy: 'キャンセル規定', policyText: 'サウナの火入れ後のキャンセルは、料金の100%を申し受けます。ご連絡なく15分以上遅れた場合は、キャンセルとさせていただきます。',
+    agree: 'キャンセル規定に同意します（必須）', submit: 'お申込を送信する', sending: '送信中…',
+    doneTitle: 'お申込を受け付けました', doneBody: 'まだ確定ではありません。24時間以内に、確定またはお断りのご連絡をいたします。', more: '続けて申し込む',
+    verifyTitle: '本人確認', verifyBody: 'ご予約時にお伝えいただいたお電話番号の下4桁を入力してください。', verifyBtn: '次へ',
+    notfound: 'このURLは無効か、ご予約がまだ確定していません。お手数ですがお電話でお問い合わせください。', locked: '入力を5回間違えたため、30分ほど時間をおいてお試しください。',
+    mismatch: '番号が一致しません。', left: 'あと{n}回まで入力できます。', closed: '現在Webでのサウナのお申込を受け付けていません。お電話でお問い合わせください（{tel}）。',
+    stay: 'ご宿泊', mine: 'お申込済みの時間帯', st: { '承認待ち': '確認中', '確定': '確定', '仮押さえ': '確認中' }, net: '通信に失敗しました。時間をおいてお試しください。',
+    w: '日月火水木金土', yen: '円'
+  },
+  en: {
+        ttl: 'Lakeside Hotel Cuore Sauna', intro: 'Our wooden sauna is private for one group per slot (up to {cap} people; for larger groups, please call us).',
+    dayTitle: 'Day-visit sauna booking', guestTitle: 'Sauna booking for hotel guests',
+    dayPrice: 'Price per person (tax incl.): 1 person JPY {p1} / 2 people JPY {p2} / 3-4 people JPY {p3} / 5+ people JPY {p5}',
+    guestPrice: 'Price per person (tax incl.): 1 slot JPY {g1} (single use JPY {g1s}) / 2 slots JPY {g2} (single use JPY {g2s}). Two slots may be on the same day or different days.',
+    dayNotes: ['After about 3 hours of sauna, you may bathe and rest in our lounge for about 1 hour.', 'Cashless payment only.', 'Reception opens 20 minutes before your slot at Building 1.'],
+    pick: 'Choose a time slot', pickNote: 'Tap ○ to choose. Tap again to cancel.', prev: '← Prev', next: 'Next →',
+    legend: '○ available  × taken / closed', legendG: '○ available  × taken / closed  - outside your stay  済 requested',
+    youPick: 'Your selection', none: 'Nothing selected yet', maxDay: 'Day visitors can request one slot at a time.', maxGuest: 'Up to 2 slots per stay can be requested online.',
+    people: 'Number of people', name: 'Full name', kana: 'Name (alphabet)', phone: 'Phone number', email: 'Email (for confirmation)',
+    rental: 'Rentals (optional)', hat: 'Sauna hat (JPY {p})', poncho: 'Poncho (JPY {p})', towel: 'Bath towel (JPY {p})', set: 'Hat & poncho set (JPY {p})',
+    yuami: 'Bathing gown (JPY {p}, only one)', note: 'Requests (optional)', estimate: 'Estimated price', taxNote: 'Tax included. May change on confirmation.',
+    policy: 'Cancellation policy', policyText: 'After the sauna stove has been lit, the cancellation fee is 100%. If you are more than 15 minutes late without contacting us, your booking will be cancelled.',
+    agree: 'I agree to the cancellation policy (required)', submit: 'Send request', sending: 'Sending…',
+    doneTitle: 'Request received', doneBody: 'This is not yet confirmed. We will reply within 24 hours.', more: 'Make another request',
+    verifyTitle: 'Verification', verifyBody: 'Please enter the last 4 digits of the phone number you gave when booking.', verifyBtn: 'Next',
+    notfound: 'This link is not valid, or your booking is not yet confirmed. Please contact us by phone.', locked: 'Too many attempts. Please try again in about 30 minutes.',
+    mismatch: 'The number does not match.', left: '{n} attempts left.', closed: 'Online sauna requests are currently closed. Please call us ({tel}).',
+    stay: 'Your stay', mine: 'Requested slots', st: { '承認待ち': 'pending', '確定': 'confirmed', '仮押さえ': 'pending' }, net: 'Connection failed. Please try again later.',
+    w: 'SMTWTFS', yen: ''
+  }
+};
+function t(k) { return T[lang][k]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? m : o[k]; }); }
+function n(v) { return Number(v || 0).toLocaleString('ja-JP'); }
+function money(v) { return lang === 'ja' ? n(v) + '円' : 'JPY ' + n(v); }
+function md(s) { var d = new Date(s + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + t('w').charAt(d.getUTCDay()) + ')'; }
+function addDays(s, k) { var p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + k)).toISOString().slice(0, 10); }
+function slotLabel(k) { return (cfg.slots.filter(function (s) { return s.k === k; })[0] || {}).label || k; }
+function run(fn, args, ok) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function () { box(t('net')); });
+  r[fn].apply(r, args);
+}
+function box(s) { document.getElementById('app').innerHTML = '<div class="card">' + esc(s) + '</div>'; }
+
+function setLang(l) { keep(); lang = l; draw(); }
+function draw() {
+  document.getElementById('ttl').textContent = t('ttl');
+  document.getElementById('bJa').className = lang === 'ja' ? 'on' : '';
+  document.getElementById('bEn').className = lang === 'en' ? 'on' : '';
+  if (done) return drawDone();
+  if (mode === 'guest' && !guest) return drawVerify();
+  if (!cfg) return box('…');
+  drawMain();
+}
+
+/* ---------- 読み込み ---------- */
+function loadDay(s) {
+  run('getSaunaPublic', [s || '', 14], function (r) { cfg = r; start = r.start; draw(); });
+}
+function drawVerify(err) {
+  document.getElementById('app').innerHTML = '<div class="card"><h2>' + esc(t('verifyTitle')) + '</h2><p>' + esc(t('verifyBody')) + '</p>' +
+    '<input id="l4" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last4) + '" style="max-width:160px;font-size:22px;letter-spacing:6px">' +
+    '<div class="err">' + esc(err || '') + '</div><button class="btn" id="vbtn" style="margin-top:8px" onclick="verify()">' + esc(t('verifyBtn')) + '</button></div>';
+}
+function verify() {
+  last4 = document.getElementById('l4').value.replace(/\D/g, '');
+  document.getElementById('vbtn').disabled = true;
+  run('getSaunaGuest', [token, last4], function (r) {
+    if (!r.ok) {
+      if (r.code === 'notfound') return box(t('notfound'));
+      if (r.code === 'locked') return box(t('locked'));
+      return drawVerify(t('mismatch') + (r.left > 0 ? ' ' + fmt(t('left'), { n: r.left }) : ''));
+    }
+    guest = r; cfg = r;
+    if (!form.people) form.people = Math.min(r.booking.people || 2, r.cap);
+    draw();
+  });
+}
+
+/* ---------- 画面 ---------- */
+function drawMain(err) {
+  var P = cfg.price, h = '';
+  h += '<div class="card"><h2>' + esc(mode === 'guest' ? t('guestTitle') : t('dayTitle')) + '</h2><p>' + esc(fmt(t('intro'), { cap: cfg.cap })) + '</p>';
+  if (mode === 'guest') {
+    var b = guest.booking;
+    h += '<div class="kv"><div>' + esc(t('stay')) + '</div><div>' + esc(b.name + '　' + md(b.arr) + ' 〜 ' + md(b.dep) + '　' + b.rooms) + '</div></div>';
+    h += '<p class="note">' + esc(fmt(t('guestPrice'), { g1: n(P.g1), g1s: n(P.g1s), g2: n(P.g2), g2s: n(P.g2s) })) + '</p>';
+    if (guest.mine.length) h += '<p class="note">' + esc(t('mine')) + '：' + guest.mine.map(function (m) { return esc(md(m.date) + ' ' + slotLabel(m.slot) + '（' + (t('st')[m.state] || m.state) + '）'); }).join('、') + '</p>';
+  } else {
+    h += '<p class="note">' + esc(fmt(t('dayPrice'), { p1: n(P.day[0]), p2: n(P.day[1]), p3: n(P.day[2]), p5: n(P.day[4]) })) + '</p>';
+    h += '<ul class="note">' + t('dayNotes').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+  h += '</div>';
+  if (mode === 'day' && !cfg.open) { document.getElementById('app').innerHTML = h + '<div class="card">' + esc(fmt(t('closed'), { tel: cfg.phone })) + '</div>'; return; }
+
+  // 時間帯の表
+  var slots = cfg.slots.filter(function (s) { return mode === 'guest' || s.day; });
+  var dates = mode === 'guest' ? guest.dates : cfg.dates;
+  h += '<div class="card"><h2>' + esc(t('pick')) + '</h2><p class="note">' + esc(t('pickNote')) + '</p>';
+  if (mode === 'day') h += '<div class="nav"><button class="sm" onclick="moveDays(-14)"' + (start <= cfg.today ? ' disabled' : '') + '>' + esc(t('prev')) + '</button><button class="sm" onclick="moveDays(14)">' + esc(t('next')) + '</button></div>';
+  h += '<table class="g"><tr><th></th>' + slots.map(function (s) { return '<th>' + esc(s.label) + '</th>'; }).join('') + '</tr>';
+  dates.forEach(function (d) {
+    var w = new Date(d + 'T00:00:00Z').getUTCDay();
+    h += '<tr><td class="d' + (w === 6 ? ' sat' : w === 0 ? ' sun' : '') + '">' + esc(md(d)) + '</td>' + slots.map(function (s) {
+      var v = cfg.avail[d][s.k], on = picks.some(function (p) { return p.date === d && p.k === s.k; });
+      if (v === '○') return '<td><button class="s ok' + (on ? ' on' : '') + '" onclick="toggle(\'' + d + '\',\'' + s.k + '\')">○</button></td>';
+      if (v === '済') return '<td><span class="s mine">済</span></td>';
+      return '<td><span class="s">' + (v === '-' ? '－' : '×') + '</span></td>';
+    }).join('') + '</tr>';
+  });
+  h += '</table><p class="note">' + esc(mode === 'guest' ? t('legendG') : t('legend')) + '</p>';
+  h += '<p><b>' + esc(t('youPick')) + '</b>：' + (picks.length ? picks.map(function (p) { return esc(md(p.date) + ' ' + slotLabel(p.k)); }).join('、') : '<span class="note">' + esc(t('none')) + '</span>') + '</p>';
+  h += '<div class="err" id="perr"></div></div>';
+
+  // 入力
+  var cap = mode === 'guest' ? Math.min(cfg.cap, Math.max(1, guest.booking.people)) : cfg.cap, po = '';
+  for (var i = 1; i <= cap; i++) po += '<option' + (Number(form.people || 0) === i ? ' selected' : '') + '>' + i + '</option>';
+  h += '<div class="card"><div class="row"><div><label class="f">' + esc(t('people')) + '</label><select id="fPeople" onchange="keep();drawMain()"><option value=""></option>' + po + '</select></div></div>';
+  if (mode === 'day') {
+    h += '<div class="row" style="margin-top:8px">' + fld('fName', t('name'), form.name) + fld('fKana', t('kana'), form.kana) + fld('fPhone', t('phone'), form.phone, 'tel') + '</div>' +
+      '<div style="margin-top:8px">' + fld('fEmail', t('email'), form.email, 'email') + '</div>';
+  }
+  h += '<h2 style="margin-top:14px">' + esc(t('rental')) + '</h2><div class="row">';
+  if (mode === 'guest') h += num('fSet', fmt(t('set'), { p: n(P.set) }), form.set);
+  else h += num('fHat', fmt(t('hat'), { p: n(P.hat) }), form.hat) + num('fPoncho', fmt(t('poncho'), { p: n(P.poncho) }), form.poncho) + num('fTowel', fmt(t('towel'), { p: n(P.towel) }), form.towel);
+  h += '</div>' + chk('fYuami', fmt(t('yuami'), { p: n(P.yuami) }), form.yuami, 'keep();drawMain()');
+  h += '<div style="margin-top:8px"><label class="f">' + esc(t('note')) + '</label><textarea id="fNote">' + esc(form.note) + '</textarea></div>';
+  h += '<p style="margin-top:12px">' + esc(t('estimate')) + '：<span class="total">' + money(estimate()) + '</span><br><span class="note">' + esc(t('taxNote')) + '</span></p></div>';
+
+  h += '<div class="card"><h2>' + esc(t('policy')) + '</h2><p class="note">' + esc(t('policyText')) + '</p>' + chk('fAgree', t('agree'), form.agree) +
+    '<div class="err" id="ferr">' + esc(err || '') + '</div><button class="btn" id="sbtn" onclick="send()">' + esc(t('submit')) + '</button></div>';
+  document.getElementById('app').innerHTML = h;
+  ['fHat', 'fPoncho', 'fTowel', 'fSet'].forEach(function (id) { var e = document.getElementById(id); if (e) e.oninput = function () { keep(); updateTotal(); }; });
+}
+function fld(id, label, v, type) { return '<div><label class="f">' + esc(label) + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(v) + '"></div>'; }
+function num(id, label, v) { return '<div><label class="f">' + esc(label) + '</label><input id="' + id + '" type="number" min="0" inputmode="numeric" value="' + esc(v || 0) + '"></div>'; }
+function chk(id, label, on, onchange) { return '<label class="chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (onchange ? ' onchange="' + onchange + '"' : '') + '> <span>' + esc(label) + '</span></label>'; }
+function v(id) { var e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : undefined; }
+function keep() {
+  var map = { people: 'fPeople', name: 'fName', kana: 'fKana', phone: 'fPhone', email: 'fEmail', hat: 'fHat', poncho: 'fPoncho', towel: 'fTowel', set: 'fSet', yuami: 'fYuami', note: 'fNote', agree: 'fAgree' };
+  Object.keys(map).forEach(function (k) { var x = v(map[k]); if (x !== undefined) form[k] = x; });
+}
+function updateTotal() { var e = document.querySelector('.total'); if (e) e.textContent = money(estimate()); }
+
+function toggle(d, k) {
+  keep();
+  var i = -1;
+  picks.forEach(function (p, j) { if (p.date === d && p.k === k) i = j; });
+  if (i >= 0) picks.splice(i, 1);
+  else {
+    var max = mode === 'guest' ? 2 - guest.mine.length : 1;
+    if (mode === 'day') picks = [];
+    if (picks.length >= max) { drawMain(); document.getElementById('perr').textContent = mode === 'guest' ? t('maxGuest') : t('maxDay'); return; }
+    picks.push({ date: d, k: k });
+  }
+  drawMain();
+}
+function moveDays(k) { keep(); var s = addDays(start, k); if (s < cfg.today) s = cfg.today; cfg = null; box('…'); loadDay(s); }
+
+function estimate() {
+  var P = cfg.price, p = Number(form.people || 0), total = 0;
+  if (!p || !picks.length) return 0;
+  if (mode === 'guest') {
+    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return k === 1 ? one : two + one * (k - 2); };
+    var before = guest.mine.length;
+    total = g(before + picks.length) - g(before) + Number(form.set || 0) * P.set;
+  } else {
+    total = (P.day[Math.min(p, P.day.length) - 1] || 0) * p + Number(form.hat || 0) * P.hat + Number(form.poncho || 0) * P.poncho + Number(form.towel || 0) * P.towel;
+  }
+  if (form.yuami) total += P.yuami;
+  return total;
+}
+
+function send() {
+  keep();
+  if (!picks.length) { document.getElementById('ferr').textContent = T[lang].needSlot || (lang === 'ja' ? '時間帯を選んでください。' : 'Please choose a time slot.'); return; }
+  var d = { lang: lang, slots: picks, people: form.people, yuami: !!form.yuami, note: form.note, agree: !!form.agree, device: deviceId() };
+  if (mode === 'guest') { d.token = token; d.last4 = last4; d.set = form.set; }
+  else { d.name = form.name; d.kana = form.kana; d.phone = form.phone; d.email = form.email; d.hat = form.hat; d.poncho = form.poncho; d.towel = form.towel; }
+  var btn = document.getElementById('sbtn');
+  btn.disabled = true; btn.textContent = t('sending');
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r.ok) { drawMain(r.error); return; }
+    done = { picks: picks.slice(), estimate: r.estimate };
+    picks = [];
+    drawDone(); window.scrollTo(0, 0);
+  }).withFailureHandler(function () { drawMain(t('net')); }).createSaunaRequest(d);
+}
+function deviceId() {
+  try { var k = 'kuore_dev', x = localStorage.getItem(k); if (!x) { x = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, x); } return x; } catch (e) { return ''; }
+}
+function drawDone() {
+  document.getElementById('app').innerHTML = '<div class="card" style="text-align:center;padding:24px 14px"><h2>' + esc(t('doneTitle')) + '</h2>' +
+    '<p>' + done.picks.map(function (p) { return esc(md(p.date) + ' ' + slotLabel(p.k)); }).join('<br>') + '</p>' +
+    '<p>' + esc(t('estimate')) + '：<b>' + money(done.estimate) + '</b></p><p class="note">' + esc(t('doneBody')) + '</p>' +
+    '<button class="sm" onclick="again()">' + esc(t('more')) + '</button></div>';
+}
+function again() {
+  done = null; cfg = null; box('…');
+  if (mode === 'guest') { guest = null; run('getSaunaGuest', [token, last4], function (r) { if (r.ok) { guest = r; cfg = r; draw(); } else drawVerify(); }); }
+  else loadDay(start);
+}
+
+if (mode === 'day') loadDay(''); else draw();
+</script>
+</body>
+</html>

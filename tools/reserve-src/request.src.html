@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1f2a24; --muted: #6b746e; --line: #dcd8cf;
+    --green: #2f4a3a; --green-2: #3f6450; --wood: #a5794f; --ok: #e5f1e8; --ng: #f1eeea; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; line-height: 1.6; }
+  header { background: var(--green); color: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .04em; }
+  .lang button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .lang button.on { background: #fff; color: var(--green); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; color: var(--green); }
+  .note { color: var(--muted); font-size: 13px; }
+  .notice { background: #fbf6ee; border-left: 4px solid var(--wood); padding: 10px 12px; font-size: 14px; border-radius: 4px; }
+  .grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.grid { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+  table.grid th, table.grid td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; white-space: nowrap; }
+  table.grid th.room { text-align: left; position: sticky; left: 0; background: #fff; z-index: 1; min-width: 140px; }
+  table.grid th.room small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; }
+  table.grid td.o { background: var(--ok); color: var(--green); font-weight: 600; }
+  table.grid td.x { background: var(--ng); color: #a8a29a; }
+  table.grid th.sat { color: #2b5ea7; } table.grid th.sun { color: #b3261e; }
+  .nav { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  button.btn { background: var(--green); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 15px; cursor: pointer; }
+  button.btn:disabled { background: #9aa59e; cursor: default; }
+  button.sub { background: #fff; color: var(--green); border: 1px solid var(--green); border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; font-size: 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  textarea { min-height: 80px; }
+  .rooms { display: grid; gap: 8px; }
+  .room { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .room.dis { opacity: .45; }
+  .room input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+  .room .nm { flex: 1; }
+  .room .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .room select { width: 90px; flex: none; }
+  .plans { display: grid; gap: 8px; }
+  .plans label { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .plans input { width: 18px; height: 18px; }
+  .est { font-size: 20px; font-weight: 700; color: var(--green); }
+  .err { color: var(--err); font-size: 14px; margin-top: 8px; min-height: 1em; }
+  .policy { font-size: 13px; background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .agree { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+  .agree input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .done { text-align: center; padding: 32px 16px; }
+  .hidden { display: none; }
+  @media (max-width: 520px) { main { padding: 10px; } .card { padding: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lakeside Hotel Cuore</h1>
+  <div class="lang"><button id="bJa" onclick="setLang('ja')">日本語</button> <button id="bEn" onclick="setLang('en')">English</button></div>
+</header>
+<main id="app">
+  <div class="card"><div id="loading">読み込み中…</div></div>
+</main>
+
+<script>
+var lang = <?= lang ?>;
+var prefill = { arr: <?= pfArr ?>, dep: <?= pfDep ?>, pets: <?= pfPets ?> };
+var cfg = null, gridStart = null, rangeAvail = null, deviceId = '';
+var form = { arr: '', dep: '', rooms: {}, pets: 0, petKind: '', infants: 0, preschool: 0, elementary: 0, plan: '', name: '', kana: '', phone: '', email: '', contact: '', note: '', agree: false };
+
+var I18N = {
+  ja: {
+    title: '空室状況と予約リクエスト',
+    intro: 'ご予約はリクエスト制です。送信後、スタッフが確認して24時間以内に確定またはお断りのご連絡をいたします。空室と表示されていても、ご希望に沿えない場合がございます。',
+    gridTitle: '空室カレンダー', prev: '前の2週間', next: '次の2週間', avail: '○ 空室　× 満室・受付外',
+    closed: '現在Webでの予約リクエストを受け付けていません。お電話（{tel}）でお問い合わせください。',
+    step1: '1. 日程', arr: 'ご到着日', dep: 'ご出発日', nights: '泊',
+    step2: '3. お部屋と人数', roomHint: '日程を選ぶと、ご予約いただけるお部屋が選べるようになります。人数は中学生以上の方の人数です。',
+    pet: 'ペット可', noPet: 'ペット不可', cap: '定員', persons: '名', unavailable: 'この日程は満室',
+    step3: '2. ペット・お子様', pets: 'ペットの頭数', petKind: 'ペットの種類（犬・猫など）', infants: '乳児（3才以下）', preschool: '未就学児（4才〜）', elementary: '小学生',
+    petNote: 'ペット同伴の場合、2号館のお部屋は選べません。ペット宿泊費は1頭1泊2,200円です。',
+    step4: '4. プラン', plans: { '素泊まり': '素泊まり', '朝食付き': '朝食付き', '2食付き(会津牛)': '2食付き（会津牛ディナー）', '2食付き(カジュアル)': '2食付き（カジュアルな夕食）' },
+    step5: '5. お客様情報', name: '代表者のお名前', kana: 'ふりがな', phone: '電話番号（必須）', email: 'メールアドレス', contact: 'ご希望の連絡方法',
+    contacts: ['電話', 'SMS', 'メール', 'LINE'], note: 'ご要望（到着時間、記念日など）',
+    est: '料金の目安（税込）', estNote: '料金表に基づく目安です。確定時に変わる場合があります。',
+    policyTitle: 'キャンセル規定と個人情報の取り扱い',
+    policy: 'キャンセル料：20日前から宿泊料金の20％、7日前から30％、3日前から50％、前日80％、当日・不泊100％。<br>いただいた個人情報は、ご予約の管理、宿泊者名簿の作成、次回ご滞在時のサービス向上、およびご同意いただいた場合のご案内送付にのみ利用します。',
+    agree: '上記に同意します', submit: 'リクエストを送信する', sending: '送信中…',
+    doneTitle: 'リクエストを受け付けました', doneBody: 'まだご予約は確定していません。24時間以内に確定またはお断りのご連絡をいたします。受付番号：', again: '別のリクエストをする',
+    errDates: 'ご到着日とご出発日を選んでください。', errRoom: 'お部屋を選んでください。', errPlan: 'プランを選んでください。', errName: 'お名前を入力してください。',
+    errPhone: '電話番号を入力してください。', errAgree: 'キャンセル規定と個人情報の取り扱いに同意してください。', errNet: '通信に失敗しました。時間をおいてお試しください。',
+    until: '予約リクエスト受付期間：{a} 〜 {d} のご宿泊分', dow: ['日', '月', '火', '水', '木', '金', '土']
+  },
+  en: {
+    title: 'Availability & Booking Request',
+    intro: 'Bookings are made by request. After you submit, our staff will confirm or decline within 24 hours. Even if a room shows as available, we may not be able to accept your request.',
+    gridTitle: 'Availability calendar', prev: 'Previous 2 weeks', next: 'Next 2 weeks', avail: '○ Available　× Booked / not open',
+    closed: 'Online requests are currently closed. Please call us at {tel}.',
+    step1: '1. Dates', arr: 'Check-in', dep: 'Check-out', nights: 'night(s)',
+    step2: '3. Rooms & guests', roomHint: 'Choose your dates to see which rooms can be requested. Count guests aged 13 and over.',
+    pet: 'Pets OK', noPet: 'No pets', cap: 'Max', persons: '', unavailable: 'Not available',
+    step3: '2. Pets & children', pets: 'Number of pets', petKind: 'Type of pet (dog, cat, etc.)', infants: 'Infants (0-3)', preschool: 'Preschool (4-6)', elementary: 'Elementary school',
+    petNote: 'Rooms in Building 2 are not available with pets. Pet fee: JPY 2,200 per pet per night.',
+    step4: '4. Plan', plans: { '素泊まり': 'Room only', '朝食付き': 'With breakfast', '2食付き(会津牛)': 'Dinner (Aizu beef) & breakfast', '2食付き(カジュアル)': 'Casual dinner & breakfast' },
+    step5: '5. Your details', name: 'Name of lead guest', kana: 'Name (alphabet)', phone: 'Phone (required)', email: 'Email', contact: 'Preferred contact',
+    contacts: ['Phone', 'SMS', 'Email', 'LINE'], note: 'Requests (arrival time, special occasions, etc.)',
+    est: 'Estimated price (tax incl.)', estNote: 'Based on our rate table. The final price may differ.',
+    policyTitle: 'Cancellation policy & privacy',
+    policy: 'Cancellation fees: 20% from 20 days before, 30% from 7 days, 50% from 3 days, 80% the day before, 100% on the day or no-show.<br>Your personal information is used only to manage your booking, prepare the guest register required by law, improve future stays, and send information if you agree.',
+    agree: 'I agree to the above', submit: 'Send request', sending: 'Sending…',
+    doneTitle: 'Your request has been received', doneBody: 'Your booking is not yet confirmed. We will reply within 24 hours. Request ID: ', again: 'Make another request',
+    errDates: 'Please choose check-in and check-out dates.', errRoom: 'Please choose a room.', errPlan: 'Please choose a plan.', errName: 'Please enter your name.',
+    errPhone: 'Please enter your phone number.', errAgree: 'Please agree to the cancellation policy and privacy terms.', errNet: 'Connection failed. Please try again later.',
+    until: 'Booking requests accepted for stays from {a} to {d}', dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  }
+};
+function t(k) { return I18N[lang][k]; }
+function fmtDay(s) {
+  var p = String(s).split('-'); if (p.length !== 3) return s;
+  var d = new Date(+p[0], +p[1] - 1, +p[2]); var w = t('dow')[d.getDay()];
+  if (lang === 'en') return w + ', ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + w + '）';
+}
+function periodHtml() {
+  return '<div style="margin: 12px 0 0; padding: 12px 14px; background: #eef4f3; border-left: 4px solid #123d47; font-weight: 600; color: #123d47; line-height: 1.6">' + esc(t('until').replace('{a}', fmtDay(cfg.today)).replace('{d}', fmtDay(cfg.acceptUntil))) + '</div>';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function addDays(s, n) { var p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+function nights(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5); }
+function yen(n) { return (lang === 'ja' ? '¥' : 'JPY ') + Math.round(n).toLocaleString('ja-JP'); }
+function roomLabel(r) { return lang === 'ja' ? r.bldg + ' ' + r.no + '号室' : 'Bldg ' + r.bldg.charAt(0) + ' / Room ' + r.no; }
+
+(function () {
+  try { deviceId = localStorage.getItem('kuore_dev') || ''; if (!deviceId) { deviceId = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('kuore_dev', deviceId); } } catch (e) { deviceId = Math.random().toString(36).slice(2); }
+  google.script.run.withSuccessHandler(function (c) { cfg = c; gridStart = c.today; applyPrefill(); render(); loadGrid(); if (form.arr && form.dep) { updateNights(); loadRange(); } })
+    .withFailureHandler(function () { document.getElementById('app').innerHTML = '<div class="card">' + esc(t('errNet')) + '</div>'; })
+    .getPublicConfig();
+})();
+
+function setLang(l) { lang = l; if (cfg) { render(); loadGrid(); if (form.arr && form.dep) loadRange(); } }
+
+function render() {
+  document.getElementById('bJa').className = lang === 'ja' ? 'on' : '';
+  document.getElementById('bEn').className = lang === 'en' ? 'on' : '';
+  var app = document.getElementById('app');
+  if (!cfg.webOn || !cfg.acceptUntil) {
+    app.innerHTML = '<div class="card"><h2>' + esc(t('title')) + '</h2><p>' + esc(t('closed').replace('{tel}', cfg.phone)) + '</p></div>';
+    return;
+  }
+  var h = '';
+  h += '<div class="card"><h2>' + esc(t('title')) + '</h2><div class="notice">' + esc(t('intro')) + '</div>' + periodHtml() + '</div>';
+  h += '<div class="card"><h2>' + esc(t('gridTitle')) + '</h2><div class="nav"><button class="sub" id="gPrev" onclick="shiftGrid(-14)">' + esc(t('prev')) + '</button><button class="sub" id="gNext" onclick="shiftGrid(14)">' + esc(t('next')) + '</button><span class="note">' + esc(t('avail')) + '</span></div><div class="grid-wrap" id="grid">…</div></div>';
+  h += '<div class="card"><h2>' + esc(t('step1')) + '</h2><div class="row">' +
+    '<div><label class="f">' + esc(t('arr')) + '</label><input type="date" id="arr" min="' + cfg.today + '" max="' + cfg.acceptUntil + '" value="' + form.arr + '" onchange="onDates()"></div>' +
+    '<div><label class="f">' + esc(t('dep')) + '</label><input type="date" id="dep" min="' + addDays(cfg.today, 1) + '" max="' + addDays(cfg.acceptUntil, 1) + '" value="' + form.dep + '" onchange="onDates()"></div>' +
+    '</div><p class="note" id="nightsTxt"></p></div>';
+  h += '<div class="card"><h2>' + esc(t('step3')) + '</h2><div class="row">' +
+    numField('pets', t('pets'), 10) + '<div><label class="f">' + esc(t('petKind')) + '</label><input id="petKind" value="' + esc(form.petKind) + '" oninput="window.form.petKind=this.value"></div>' +
+    numField('infants', t('infants'), 10) + numField('preschool', t('preschool'), 10) + numField('elementary', t('elementary'), 10) +
+    '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
+  h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint')) + '</p><div class="rooms" id="rooms"></div></div>';
+  h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans">' + cfg.plans.map(function (p) {
+    return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="window.form.plan=this.value;updateEst()"> ' + esc(t('plans')[p]) + '</label>';
+  }).join('') + '</div></div>';
+  h += '<div class="card"><h2>' + esc(t('step5')) + '</h2><div class="row">' +
+    textField('name', t('name')) + textField('kana', t('kana')) + textField('phone', t('phone'), 'tel') + textField('email', t('email'), 'email') +
+    '<div><label class="f">' + esc(t('contact')) + '</label><select id="contact" onchange="window.form.contact=this.value"><option value=""></option>' +
+    t('contacts').map(function (c) { return '<option' + (form.contact === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+    '</div><div style="margin-top:12px"><label class="f">' + esc(t('note')) + '</label><textarea id="note" oninput="window.form.note=this.value">' + esc(form.note) + '</textarea></div></div>';
+  h += '<div class="card"><h2>' + esc(t('est')) + '</h2><div class="est" id="est">-</div><p class="note">' + esc(t('estNote')) + '</p>' +
+    '<h2 style="margin-top:16px">' + esc(t('policyTitle')) + '</h2><div class="policy">' + t('policy') + '</div>' +
+    '<label class="agree"><input type="checkbox" id="agree"' + (form.agree ? ' checked' : '') + ' onchange="window.form.agree=this.checked"> <span>' + esc(t('agree')) + '</span></label>' +
+    '<div class="err" id="err"></div><button class="btn" id="send" onclick="send()" style="margin-top:8px;width:100%">' + esc(t('submit')) + '</button></div>';
+  app.innerHTML = h;
+  renderRooms();
+  updateNights();
+  updateEst();
+}
+
+function numField(id, label, max) {
+  var o = '';
+  for (var i = 0; i <= max; i++) o += '<option' + (form[id] === i ? ' selected' : '') + '>' + i + '</option>';
+  return '<div><label class="f">' + esc(label) + '</label><select id="' + id + '" onchange="window.form.' + id + '=Number(this.value);renderRooms();updateEst()">' + o + '</select></div>';
+}
+function textField(id, label, type) {
+  return '<div><label class="f">' + esc(label) + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(form[id]) + '" oninput="window.form.' + id + '=this.value"></div>';
+}
+
+function shiftGrid(n) {
+  var s = addDays(gridStart, n);
+  if (s < cfg.today) s = cfg.today;
+  gridStart = s;
+  loadGrid();
+}
+function loadGrid() {
+  var el = document.getElementById('grid');
+  if (!el) return;
+  var bp = document.getElementById('gPrev'), bn = document.getElementById('gNext');
+  if (bp) { bp.disabled = gridStart <= cfg.today; bp.style.opacity = bp.disabled ? '0.35' : ''; bp.style.cursor = bp.disabled ? 'default' : ''; }
+  if (bn) { bn.disabled = addDays(gridStart, 14) > cfg.acceptUntil; bn.style.opacity = bn.disabled ? '0.35' : ''; bn.style.cursor = bn.disabled ? 'default' : ''; }
+  google.script.run.withSuccessHandler(function (d) {
+    var h = '<table class="grid"><tr><th class="room"></th>' + d.dates.map(function (x) {
+      var w = new Date(x + 'T00:00:00Z').getUTCDay();
+      return '<th class="' + (w === 6 ? 'sat' : w === 0 ? 'sun' : '') + '">' + Number(x.slice(5, 7)) + '/' + Number(x.slice(8)) + '<br>' + t('dow')[w] + '</th>';
+    }).join('') + '</tr>';
+    cfg.rooms.forEach(function (r) {
+      h += '<tr><th class="room">' + esc(roomLabel(r)) + '<small>' + esc(r.type) + ' / ' + esc(r.pet ? t('pet') : t('noPet')) + '</small></th>' +
+        (d.avail[r.id] || []).map(function (v) { return '<td class="' + (v === '○' ? 'o' : 'x') + '">' + v + '</td>'; }).join('') + '</tr>';
+    });
+    el.innerHTML = h + '</table>';
+  }).withFailureHandler(function () { el.textContent = t('errNet'); }).getAvailability(gridStart, 14);
+}
+
+function applyPrefill() {
+  var a = prefill.arr, d = prefill.dep, n = parseInt(prefill.pets, 10) || 0;
+  if (a && a >= cfg.today && a <= cfg.acceptUntil) {
+    form.arr = a;
+    form.dep = (d && d > a && d <= addDays(cfg.acceptUntil, 1)) ? d : addDays(a, 1);
+  }
+  if (n > 0 && n <= 10) form.pets = n;
+}
+function onDates() {
+  form.arr = document.getElementById('arr').value;
+  form.dep = document.getElementById('dep').value;
+  if (form.arr && (!form.dep || form.dep <= form.arr)) { form.dep = addDays(form.arr, 1); document.getElementById('dep').value = form.dep; }
+  updateNights();
+  rangeAvail = null;
+  renderRooms();
+  if (form.arr && form.dep) loadRange();
+}
+function updateNights() {
+  var el = document.getElementById('nightsTxt');
+  if (el) el.textContent = (form.arr && form.dep && form.dep > form.arr) ? nights(form.arr, form.dep) + ' ' + t('nights') : '';
+}
+function loadRange() {
+  var n = nights(form.arr, form.dep);
+  if (n < 1 || n > 30) return;
+  google.script.run.withSuccessHandler(function (d) {
+    rangeAvail = {};
+    Object.keys(d.avail).forEach(function (id) { rangeAvail[id] = d.avail[id].every(function (v) { return v === '○'; }); });
+    Object.keys(form.rooms).forEach(function (id) { if (!rangeAvail[id]) delete form.rooms[id]; });
+    renderRooms();
+    updateEst();
+  }).getAvailability(form.arr, n);
+}
+function renderRooms() {
+  var el = document.getElementById('rooms');
+  if (!el) return;
+  el.innerHTML = cfg.rooms.map(function (r) {
+    var ok = rangeAvail && rangeAvail[r.id] && !(form.pets > 0 && !r.pet);
+    if (!ok && form.rooms[r.id]) delete form.rooms[r.id];
+    var sel = '';
+    for (var i = 1; i <= r.cap; i++) sel += '<option' + (form.rooms[r.id] === i ? ' selected' : '') + '>' + i + '</option>';
+    return '<div class="room' + (ok ? '' : ' dis') + '"><input type="checkbox"' + (ok ? '' : ' disabled') + (form.rooms[r.id] ? ' checked' : '') +
+      ' onchange="toggleRoom(\'' + r.id + '\',this.checked)"><div class="nm">' + esc(roomLabel(r)) + '<small>' + esc(r.type) + ' / ' + esc(t('cap')) + ' ' + r.cap + esc(t('persons')) + ' / ' +
+      esc(r.pet ? t('pet') : t('noPet')) + (rangeAvail && !rangeAvail[r.id] ? ' / ' + esc(t('unavailable')) : '') + '</small></div>' +
+      '<select' + (form.rooms[r.id] ? '' : ' disabled') + ' onchange="window.form.rooms[\'' + r.id + '\']=Number(this.value);updateEst()">' + sel + '</select></div>';
+  }).join('');
+}
+function toggleRoom(id, on) {
+  if (on) form.rooms[id] = 1; else delete form.rooms[id];
+  renderRooms();
+  updateEst();
+}
+
+function estimate() {
+  if (!form.arr || !form.dep || !form.plan) return null;
+  var n = nights(form.arr, form.dep);
+  var ids = Object.keys(form.rooms);
+  if (n < 1 || !ids.length) return null;
+  var total = 0;
+  for (var i = 0; i < ids.length; i++) {
+    var r = cfg.rooms.filter(function (x) { return x.id === ids[i]; })[0];
+    var a = form.rooms[ids[i]];
+    var p = cfg.prices.filter(function (x) { return x.type === r.priceType && x.n === a; })[0];
+    if (!p) return null;
+    total += p[form.plan] * a * n;
+  }
+  var meal = form.plan === '朝食付き' ? cfg.meals.breakfast : form.plan === '2食付き(会津牛)' ? cfg.meals.breakfast + cfg.meals.aizu : form.plan === '2食付き(カジュアル)' ? cfg.meals.breakfast + cfg.meals.casual : 0;
+  total += form.preschool * (cfg.kids.pre + meal * cfg.kids.preRate) * n;
+  total += form.elementary * (cfg.kids.elem + meal * cfg.kids.elemRate) * n;
+  total += form.pets * cfg.pet * n;
+  return Math.round(total);
+}
+function updateEst() {
+  var el = document.getElementById('est');
+  if (!el) return;
+  var v = estimate();
+  el.textContent = v == null ? '-' : yen(v);
+}
+
+function send() {
+  var err = document.getElementById('err');
+  err.textContent = '';
+  ['name', 'kana', 'phone', 'email'].forEach(function (k) { form[k] = document.getElementById(k).value; });
+  form.note = document.getElementById('note').value;
+  form.agree = document.getElementById('agree').checked;
+  if (!form.arr || !form.dep || form.dep <= form.arr) { err.textContent = t('errDates'); return; }
+  if (!Object.keys(form.rooms).length) { err.textContent = t('errRoom'); return; }
+  if (!form.plan) { err.textContent = t('errPlan'); return; }
+  if (!form.name.trim()) { err.textContent = t('errName'); return; }
+  if (form.phone.replace(/\D/g, '').length < 10) { err.textContent = t('errPhone'); return; }
+  if (!form.agree) { err.textContent = t('errAgree'); return; }
+  var btn = document.getElementById('send');
+  btn.disabled = true;
+  btn.textContent = t('sending');
+  google.script.run.withSuccessHandler(function (res) {
+    if (!res.ok) { btn.disabled = false; btn.textContent = t('submit'); err.textContent = res.error; if (form.arr && form.dep) loadRange(); return; }
+    document.getElementById('app').innerHTML = '<div class="card done"><h2>' + esc(t('doneTitle')) + '</h2><p>' + esc(t('doneBody')) + '<b>' + esc(res.id) + '</b></p>' +
+      '<button class="sub" onclick="resetForm()">' + esc(t('again')) + '</button></div>';
+    window.scrollTo(0, 0);
+  }).withFailureHandler(function () { btn.disabled = false; btn.textContent = t('submit'); err.textContent = t('errNet'); })
+    .createRequest({ lang: lang, device: deviceId, arr: form.arr, dep: form.dep, roomAdults: form.rooms, pets: form.pets, petKind: form.petKind,
+      infants: form.infants, preschool: form.preschool, elementary: form.elementary, plan: form.plan, name: form.name, kana: form.kana,
+      phone: form.phone, email: form.email, contact: form.contact, note: form.note, agree: form.agree });
+}
+function resetForm() {
+  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; rangeAvail = null;
+  render(); loadGrid();
+}
+</script>
+</body>
+</html>
