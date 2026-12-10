@@ -308,3 +308,21 @@ def add_reviews(path, lang):
 for lang in ('ja', 'en'):
     add_reviews(OUT + '/' + ('en/' if lang == 'en' else '') + 'index.html', lang)
 print('reviews done')
+
+# ---- booking links: point to hotelcuore.jp/reserve/ (pages built by tools/reserve_build.py) ----
+def relink(path):
+    s = open(path).read(); o = s
+    E = re.escape(EXEC)
+    s = re.sub(E + r'\?page=sauna&amp;lang=en', '/reserve/sauna/?lang=en', s)
+    s = re.sub(E + r'\?page=sauna', '/reserve/sauna/', s)
+    s = re.sub(E + r'\?pets=1&amp;lang=en', '/reserve/?pets=1&amp;lang=en', s)
+    s = re.sub(E + r'\?pets=1', '/reserve/?pets=1', s)
+    s = re.sub(E + r'\?lang=en', '/reserve/?lang=en', s)
+    s = s.replace(EXEC, '/reserve/')
+    if s != o: open(path, 'w').write(s)
+import glob as _g
+for _p in _g.glob(OUT + '/**/*.html', recursive=True) + [OUT + '/llms.txt']:
+    if os.path.exists(_p): relink(_p)
+import subprocess as _sp
+_sp.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserve_build.py') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserve_build.py')) else '/home/claude/cuore-site/tools/reserve_build.py', OUT], check=True)
+print('relink done')

@@ -36,4 +36,4 @@
 - ネイチャーツアー：https://hotelcuore.jp/tour/
 - よくある質問：https://hotelcuore.jp/faq/
 - English：https://hotelcuore.jp/en/
-- 予約：https://script.google.com/macros/s/AKfycbxIJPOIJW3tJWaDmjMEChXwtmYRNz1wgjLwrcbSN8sT3iAa0bHmTGbAqKNr3puPiOL7Gw/exec
+- 予約：/reserve/
