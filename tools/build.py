@@ -319,10 +319,13 @@ def relink(path):
     s = re.sub(E + r'\?pets=1', '/reserve/?pets=1', s)
     s = re.sub(E + r'\?lang=en', '/reserve/?lang=en', s)
     s = s.replace(EXEC, '/reserve/')
+    if path.endswith('llms.txt'): s = s.replace('：/reserve/', '：https://hotelcuore.jp/reserve/').replace(': /reserve/', ': https://hotelcuore.jp/reserve/')
     if s != o: open(path, 'w').write(s)
 import glob as _g
 for _p in _g.glob(OUT + '/**/*.html', recursive=True) + [OUT + '/llms.txt']:
     if os.path.exists(_p): relink(_p)
 import subprocess as _sp
+_sm = open(OUT + '/sitemap.xml').read()
+if '/reserve/' not in _sm: open(OUT + '/sitemap.xml', 'w').write(_sm.replace('</urlset>', '<url><loc>%s/reserve/</loc></url>\n<url><loc>%s/reserve/sauna/</loc></url>\n</urlset>' % (DOMAIN, DOMAIN)))
 _sp.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserve_build.py') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reserve_build.py')) else '/home/claude/cuore-site/tools/reserve_build.py', OUT], check=True)
 print('relink done')
