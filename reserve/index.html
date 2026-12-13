@@ -97,7 +97,7 @@ function qsDate(k) { var v = QS.get(k) || ''; return /^\d{4}-\d{2}-\d{2}$/.test(
 var lang = QS.get('lang') === 'en' ? 'en' : 'ja';
 var prefill = { arr: qsDate('arr'), dep: qsDate('dep'), pets: String(Math.min(10, Math.max(0, parseInt(QS.get('pets'), 10) || 0))) };
 var cfg = null, gridStart = null, rangeAvail = null, deviceId = '';
-var form = { arr: '', dep: '', rooms: {}, pets: 0, petKind: '', infants: 0, preschool: 0, elementary: 0, plan: '', name: '', kana: '', phone: '', email: '', contact: '', note: '', agree: false };
+var form = { arr: '', dep: '', rooms: {}, pets: 0, petKind: '', infants: 0, preschool: 0, elementary: 0, plan: '', perNight: false, plans: [], name: '', kana: '', phone: '', email: '', contact: '', note: '', agree: false };
 
 var I18N = {
   ja: {
@@ -110,7 +110,8 @@ var I18N = {
     pet: 'ペット可', noPet: 'ペット不可', cap: '定員', persons: '名', unavailable: 'この日程は満室',
     step3: '2. ペット・お子様', pets: 'ペットの頭数', petKind: 'ペットの種類（犬・猫など）', infants: '乳児（3才以下）', preschool: '未就学児（4才〜）', elementary: '小学生',
     petNote: 'ペット同伴の場合、2号館のお部屋は選べません。ペット宿泊費は1頭1泊2,200円です。',
-    step4: '4. プラン', plans: { '素泊まり': '素泊まり', '朝食付き': '朝食付き', '2食付き(会津牛)': '2食付き（会津牛ディナー）', '2食付き(カジュアル)': '2食付き（カジュアルな夕食）' },
+    step4: '4. プラン', plans: { '素泊まり': '素泊まり', '朝食付き': '朝食付き', '2食付き(会津牛)': '2食付き（会津牛ディナー）', '2食付き(カジュアル)': '2食付き（カジュアルな夕食）', '夕食のみ(会津牛)': '夕食のみ（会津牛ディナー）', '夕食のみ(カジュアル)': '夕食のみ（カジュアルな夕食）' },
+    perNight: '泊ごとにプランを変える', perNightNote: '連泊で、夜ごとに食事を変えたい場合に選んでください。上で選んだプランが1泊目になります。', nightN: '{n}泊目',
     step5: '5. お客様情報', name: '代表者のお名前', kana: 'ふりがな', phone: '電話番号（必須）', email: 'メールアドレス', contact: 'ご希望の連絡方法',
     contacts: ['電話', 'SMS', 'メール', 'LINE'], note: 'ご要望（到着時間、記念日など）',
     est: '料金の目安（税込）', estNote: '料金表に基づく目安です。確定時に変わる場合があります。',
@@ -132,7 +133,8 @@ var I18N = {
     pet: 'Pets OK', noPet: 'No pets', cap: 'Max', persons: '', unavailable: 'Not available',
     step3: '2. Pets & children', pets: 'Number of pets', petKind: 'Type of pet (dog, cat, etc.)', infants: 'Infants (0-3)', preschool: 'Preschool (4-6)', elementary: 'Elementary school',
     petNote: 'Rooms in Building 2 are not available with pets. Pet fee: JPY 2,200 per pet per night.',
-    step4: '4. Plan', plans: { '素泊まり': 'Room only', '朝食付き': 'With breakfast', '2食付き(会津牛)': 'Dinner (Aizu beef) & breakfast', '2食付き(カジュアル)': 'Casual dinner & breakfast' },
+    step4: '4. Plan', plans: { '素泊まり': 'Room only', '朝食付き': 'With breakfast', '2食付き(会津牛)': 'Dinner (Aizu beef) & breakfast', '2食付き(カジュアル)': 'Casual dinner & breakfast', '夕食のみ(会津牛)': 'Dinner only (Aizu beef)', '夕食のみ(カジュアル)': 'Casual dinner only' },
+    perNight: 'Choose a plan for each night', perNightNote: 'For stays of 2 nights or more, if you would like different meals each night. The plan selected above applies to the first night.', nightN: 'Night {n}',
     step5: '5. Your details', name: 'Name of lead guest', kana: 'Name (alphabet)', phone: 'Phone (required)', email: 'Email', contact: 'Preferred contact',
     contacts: ['Phone', 'SMS', 'Email', 'LINE'], note: 'Requests (arrival time, special occasions, etc.)',
     est: 'Estimated price (tax incl.)', estNote: 'Based on our rate table. The final price may differ.',
@@ -191,8 +193,8 @@ function render() {
     '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
   h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint')) + '</p><div class="rooms" id="rooms"></div></div>';
   h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans">' + cfg.plans.map(function (p) {
-    return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="window.form.plan=this.value;updateEst()"> ' + esc(t('plans')[p]) + '</label>';
-  }).join('') + '</div></div>';
+    return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="onPlan(this.value)"> ' + esc(planName(p)) + '</label>';
+  }).join('') + '</div><div id="perNight"></div></div>';
   h += '<div class="card"><h2>' + esc(t('step5')) + '</h2><div class="row">' +
     textField('name', t('name')) + textField('kana', t('kana')) + textField('phone', t('phone'), 'tel') + textField('email', t('email'), 'email') +
     '<div><label class="f">' + esc(t('contact')) + '</label><select id="contact" onchange="window.form.contact=this.value"><option value=""></option>' +
@@ -205,7 +207,58 @@ function render() {
   app.innerHTML = h;
   renderRooms();
   updateNights();
+  renderPerNight();
   updateEst();
+}
+
+/* 泊ごとのプラン（連泊のときだけ。予約システム側が対応している場合に表示） */
+function planName(p) { return t('plans')[p] || p; }
+function stayNights() { return (form.arr && form.dep && form.dep > form.arr) ? nights(form.arr, form.dep) : 0; }
+function onPlan(v) {
+  form.plan = v;
+  if (form.plans.length) form.plans[0] = v;
+  renderPerNight();
+  updateEst();
+}
+function renderPerNight() {
+  var el = document.getElementById('perNight');
+  if (!el) return;
+  var n = stayNights();
+  if (!cfg.perNight || n < 2) { el.innerHTML = ''; form.perNight = false; form.plans = []; return; }
+  var h = '<label class="agree"><input type="checkbox"' + (form.perNight ? ' checked' : '') + ' onchange="togglePerNight(this.checked)"> <span>' + esc(t('perNight')) + '</span></label>';
+  if (form.perNight) {
+    var ps = [];
+    for (var i = 0; i < n; i++) ps.push(form.plans[i] || form.plan || '');
+    if (form.plan) ps[0] = form.plan;
+    form.plans = ps;
+    h += '<p class="note">' + esc(t('perNightNote')) + '</p><div class="row">' + ps.map(function (p, i) {
+      return '<div><label class="f">' + esc(t('nightN').replace('{n}', i + 1)) + '（' + esc(fmtDay(addDays(form.arr, i))) + '）</label><select onchange="setNightPlan(' + i + ',this.value)">' +
+        '<option value=""></option>' + cfg.plans.map(function (x) { return '<option value="' + esc(x) + '"' + (x === p ? ' selected' : '') + '>' + esc(planName(x)) + '</option>'; }).join('') + '</select></div>';
+    }).join('') + '</div>';
+  }
+  el.innerHTML = h;
+}
+function togglePerNight(on) { form.perNight = on; renderPerNight(); updateEst(); }
+function setNightPlan(i, v) {
+  form.plans[i] = v;
+  if (i === 0 && v) {
+    form.plan = v;
+    var r = document.querySelectorAll('input[name=plan]');
+    for (var k = 0; k < r.length; k++) r[k].checked = r[k].value === v;
+  }
+  updateEst();
+}
+function plansForStay() {
+  var n = stayNights();
+  if (form.perNight && n >= 2) return form.plans.slice(0, n);
+  var a = [];
+  for (var i = 0; i < n; i++) a.push(form.plan);
+  return a;
+}
+function mealOf(p) {
+  var m = cfg.meals;
+  return { '朝食付き': m.breakfast, '2食付き(会津牛)': m.breakfast + m.aizu, '2食付き(カジュアル)': m.breakfast + m.casual,
+    '夕食のみ(会津牛)': m.aizu, '夕食のみ(カジュアル)': m.casual }[p] || 0;
 }
 
 function numField(id, label, max) {
@@ -255,6 +308,7 @@ function onDates() {
   form.dep = document.getElementById('dep').value;
   if (form.arr && (!form.dep || form.dep <= form.arr)) { form.dep = addDays(form.arr, 1); document.getElementById('dep').value = form.dep; }
   updateNights();
+  renderPerNight();
   rangeAvail = null;
   renderRooms();
   if (form.arr && form.dep) loadRange();
@@ -299,17 +353,21 @@ function estimate() {
   var n = nights(form.arr, form.dep);
   var ids = Object.keys(form.rooms);
   if (n < 1 || !ids.length) return null;
+  var ps = plansForStay();
+  for (var j = 0; j < ps.length; j++) if (!ps[j]) return null;
   var total = 0;
   for (var i = 0; i < ids.length; i++) {
     var r = cfg.rooms.filter(function (x) { return x.id === ids[i]; })[0];
     var a = form.rooms[ids[i]];
     var p = cfg.prices.filter(function (x) { return x.type === r.priceType && x.n === a; })[0];
     if (!p) return null;
-    total += p[form.plan] * a * n;
+    for (var k = 0; k < n; k++) { if (p[ps[k]] == null) return null; total += p[ps[k]] * a; }
   }
-  var meal = form.plan === '朝食付き' ? cfg.meals.breakfast : form.plan === '2食付き(会津牛)' ? cfg.meals.breakfast + cfg.meals.aizu : form.plan === '2食付き(カジュアル)' ? cfg.meals.breakfast + cfg.meals.casual : 0;
-  total += form.preschool * (cfg.kids.pre + meal * cfg.kids.preRate) * n;
-  total += form.elementary * (cfg.kids.elem + meal * cfg.kids.elemRate) * n;
+  for (var k2 = 0; k2 < n; k2++) {
+    var meal = mealOf(ps[k2]);
+    total += form.preschool * (cfg.kids.pre + meal * cfg.kids.preRate);
+    total += form.elementary * (cfg.kids.elem + meal * cfg.kids.elemRate);
+  }
   total += form.pets * cfg.pet * n;
   return Math.round(total);
 }
@@ -329,6 +387,8 @@ function send() {
   if (!form.arr || !form.dep || form.dep <= form.arr) { err.textContent = t('errDates'); return; }
   if (!Object.keys(form.rooms).length) { err.textContent = t('errRoom'); return; }
   if (!form.plan) { err.textContent = t('errPlan'); return; }
+  var stayPlans = form.perNight ? plansForStay() : null;
+  if (stayPlans && stayPlans.some(function (x) { return !x; })) { err.textContent = t('errPlan'); return; }
   if (!form.name.trim()) { err.textContent = t('errName'); return; }
   if (form.phone.replace(/\D/g, '').length < 10) { err.textContent = t('errPhone'); return; }
   if (!form.agree) { err.textContent = t('errAgree'); return; }
@@ -342,11 +402,11 @@ function send() {
     window.scrollTo(0, 0);
   }).withFailureHandler(function () { btn.disabled = false; btn.textContent = t('submit'); err.textContent = t('errNet'); })
     .createRequest({ lang: lang, device: deviceId, arr: form.arr, dep: form.dep, roomAdults: form.rooms, pets: form.pets, petKind: form.petKind,
-      infants: form.infants, preschool: form.preschool, elementary: form.elementary, plan: form.plan, name: form.name, kana: form.kana,
+      infants: form.infants, preschool: form.preschool, elementary: form.elementary, plan: form.plan, plans: stayPlans, name: form.name, kana: form.kana,
       phone: form.phone, email: form.email, contact: form.contact, note: form.note, agree: form.agree });
 }
 function resetForm() {
-  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; rangeAvail = null;
+  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null;
   render(); loadGrid();
 }
 </script>
