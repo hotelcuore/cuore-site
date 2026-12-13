@@ -99,7 +99,7 @@ var T = {
     youPick: '選んだ時間帯', none: 'まだ選ばれていません', maxDay: '日帰りは1回につき1枠です。', maxGuest: 'Webからのお申込は、ご宿泊1件につき2枠までです。',
     people: '人数', name: 'お名前', kana: 'ふりがな', phone: 'お電話番号', email: 'メールアドレス（確定のご連絡に使います）',
     rental: 'レンタル（任意）', hat: 'サウナハット（{p}円）', poncho: 'ポンチョ（{p}円）', towel: 'バスタオル（{p}円）', set: 'ハット・ポンチョのセット（{p}円）',
-    yuami: '湯浴み着（{p}円・1着のみ）', note: 'ご要望（任意）', estimate: '料金の目安', taxNote: '税込。確定時に変わる場合があります。',
+    yuami: '湯浴み着（{p}円・1着のみ）', note: 'ご要望（任意）', estimate: '料金の目安', taxNote: '税込。当日のご追加やご変更により、料金が変わる場合があります。', bdSauna: 'サウナ利用料', bdSlots: '{n}枠', bdSecond: '2枠目の料金', bdTotal: '合計（{n}名様）',
     policy: 'キャンセル規定', policyText: 'サウナの火入れ後のキャンセルは、料金の100%を申し受けます。ご連絡なく15分以上遅れた場合は、キャンセルとさせていただきます。',
     agree: 'キャンセル規定に同意します（必須）', submit: 'お申込を送信する', sending: '送信中…',
     doneTitle: 'お申込を受け付けました', doneBody: 'まだ確定ではありません。24時間以内に、確定またはお断りのご連絡をいたします。', more: '続けて申し込む',
@@ -120,7 +120,7 @@ var T = {
     youPick: 'Your selection', none: 'Nothing selected yet', maxDay: 'Day visitors can request one slot at a time.', maxGuest: 'Up to 2 slots per stay can be requested online.',
     people: 'Number of people', name: 'Full name', kana: 'Name (alphabet)', phone: 'Phone number', email: 'Email (for confirmation)',
     rental: 'Rentals (optional)', hat: 'Sauna hat (JPY {p})', poncho: 'Poncho (JPY {p})', towel: 'Bath towel (JPY {p})', set: 'Hat & poncho set (JPY {p})',
-    yuami: 'Bathing gown (JPY {p}, only one)', note: 'Requests (optional)', estimate: 'Estimated price', taxNote: 'Tax included. May change on confirmation.',
+    yuami: 'Bathing gown (JPY {p}, only one)', note: 'Requests (optional)', estimate: 'Estimated price', taxNote: 'Tax included. The price may change with additions or changes on the day.', bdSauna: 'Sauna', bdSlots: '{n} slot(s)', bdSecond: '2nd-slot rate', bdTotal: 'Total for {n} guest(s)',
     policy: 'Cancellation policy', policyText: 'After the sauna stove has been lit, the cancellation fee is 100%. If you are more than 15 minutes late without contacting us, your booking will be cancelled.',
     agree: 'I agree to the cancellation policy (required)', submit: 'Send request', sending: 'Sending…',
     doneTitle: 'Request received', doneBody: 'This is not yet confirmed. We will reply within 24 hours.', more: 'Make another request',
@@ -228,7 +228,7 @@ function drawMain(err) {
   else h += num('fHat', fmt(t('hat'), { p: n(P.hat) }), form.hat) + num('fPoncho', fmt(t('poncho'), { p: n(P.poncho) }), form.poncho) + num('fTowel', fmt(t('towel'), { p: n(P.towel) }), form.towel);
   h += '</div>' + chk('fYuami', fmt(t('yuami'), { p: n(P.yuami) }), form.yuami, 'keep();drawMain()');
   h += '<div style="margin-top:8px"><label class="f">' + esc(t('note')) + '</label><textarea id="fNote">' + esc(form.note) + '</textarea></div>';
-  h += '<p style="margin-top:12px">' + esc(t('estimate')) + '：<span class="total">' + money(estimate()) + '</span><br><span class="note">' + esc(t('taxNote')) + '</span></p></div>';
+  h += '<div style="margin-top:12px"><b>' + esc(t('estimate')) + '</b><div id="bd">' + breakdownHtml() + '</div><span class="note">' + esc(t('taxNote')) + '</span></div></div>';
 
   h += '<div class="card"><h2>' + esc(t('policy')) + '</h2><p class="note">' + esc(t('policyText')) + '</p>' + chk('fAgree', t('agree'), form.agree) +
     '<div class="err" id="ferr">' + esc(err || '') + '</div><button class="btn" id="sbtn" onclick="send()">' + esc(t('submit')) + '</button></div>';
@@ -243,7 +243,37 @@ function keep() {
   var map = { people: 'fPeople', name: 'fName', kana: 'fKana', phone: 'fPhone', email: 'fEmail', hat: 'fHat', poncho: 'fPoncho', towel: 'fTowel', set: 'fSet', yuami: 'fYuami', note: 'fNote', agree: 'fAgree' };
   Object.keys(map).forEach(function (k) { var x = v(map[k]); if (x !== undefined) form[k] = x; });
 }
-function updateTotal() { var e = document.querySelector('.total'); if (e) e.textContent = money(estimate()); }
+function updateTotal() { var e = document.getElementById('bd'); if (e) e.innerHTML = breakdownHtml(); }
+/* 料金の内訳：サウナ利用料（人数×1人あたり）、レンタル、合計 */
+function breakdownItems() {
+  var P = cfg.price, p = Number(form.people || 0), out = [];
+  if (!p || !picks.length) return out;
+  var base;
+  if (mode === 'guest') {
+    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return k === 1 ? one : two + one * (k - 2); };
+    var before = guest.mine.length;
+    base = g(before + picks.length) - g(before);
+  } else {
+    base = (P.day[Math.min(p, P.day.length) - 1] || 0) * p;
+  }
+  var second = mode === 'guest' && guest.mine.length > 0;
+  out.push([t('bdSauna') + '（' + (second ? t('bdSecond') : fmt(t('bdSlots'), { n: picks.length })) + '）', p, base / p, base]);
+  var R = mode === 'guest' ? [['set', 'set']] : [['hat', 'hat'], ['poncho', 'poncho'], ['towel', 'towel']];
+  R.forEach(function (x) {
+    var q = Number(form[x[0]] || 0);
+    if (q > 0) out.push([fmt(t(x[1]), { p: n(P[x[1]]) }).replace(/[（(].*$/, ''), q, P[x[1]], q * P[x[1]]]);
+  });
+  if (form.yuami) out.push([fmt(t('yuami'), { p: n(P.yuami) }).replace(/[（(].*$/, ''), 1, P.yuami, P.yuami]);
+  return out;
+}
+function breakdownHtml() {
+  var items = breakdownItems();
+  if (!items.length) return '<div class="total">' + money(0) + '</div>';
+  var total = items.reduce(function (s, x) { return s + x[3]; }, 0);
+  return '<table style="width:100%;font-size:14px;margin:6px 0">' + items.map(function (x) {
+    return '<tr><td>' + esc(x[0]) + '</td><td style="text-align:right;white-space:nowrap">' + x[1] + ' × ' + esc(money(x[2])) + '</td><td style="text-align:right;white-space:nowrap">' + esc(money(x[3])) + '</td></tr>';
+  }).join('') + '<tr><td colspan="2"><b>' + esc(fmt(t('bdTotal'), { n: Number(form.people || 0) })) + '</b></td><td style="text-align:right"><b class="total">' + esc(money(total)) + '</b></td></tr></table>';
+}
 
 function toggle(d, k) {
   keep();
