@@ -42,6 +42,12 @@
   .room .nm { flex: 1; }
   .room .nm small { display: block; color: var(--muted); font-size: 12px; }
   .room select { width: 90px; flex: none; }
+  .roombox { border: 1px solid var(--line); border-radius: 8px; }
+  .roombox .room { border: 0; }
+  .kids { border-top: 1px dashed var(--line); padding: 8px 10px 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .kids label.f { font-size: 12px; }
+  .kids .rule { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+  .kids .bad { grid-column: 1 / -1; font-size: 13px; color: var(--err); }
   .plans { display: grid; gap: 8px; }
   .plans label { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
   .plans input { width: 18px; height: 18px; }
@@ -68,7 +74,7 @@
 var lang = <?= lang ?>;
 var prefill = { arr: <?= pfArr ?>, dep: <?= pfDep ?>, pets: <?= pfPets ?> };
 var cfg = null, gridStart = null, rangeAvail = null, deviceId = '';
-var form = { arr: '', dep: '', rooms: {}, pets: 0, petKind: '', infants: 0, preschool: 0, elementary: 0, plan: '', perNight: false, plans: [], name: '', kana: '', phone: '', email: '', contact: '', note: '', agree: false };
+var form = { arr: '', dep: '', rooms: {}, pets: 0, petKind: '', infants: 0, preschool: 0, elementary: 0, plan: '', perNight: false, plans: [], kids: {}, coMeal: true, name: '', kana: '', phone: '', email: '', contact: '', note: '', agree: false };
 
 var I18N = {
   ja: {
@@ -78,6 +84,15 @@ var I18N = {
     closed: '現在Webでの予約リクエストを受け付けていません。お電話（{tel}）でお問い合わせください。',
     step1: '1. 日程', arr: 'ご到着日', dep: 'ご出発日', nights: '泊',
     step2: '3. お部屋と人数', roomHint: '日程を選ぶと、ご予約いただけるお部屋が選べるようになります。人数は中学生以上の方の人数です。',
+    roomHint2: '日程を選ぶと、ご予約いただけるお部屋が選べるようになります。中学生以上の方は大人として数えます。お部屋を選ぶと、お子様の人数を入力できます。',
+    kidsHint: '寝具（ベッド・布団）を使うお子様は定員に含みます。添い寝は、寝具を使わず大人と一緒に寝るお子様です。乳児（3才以下）は添い寝で無料です。',
+    adults: '大人', kE: '小学生', kP: '未就学児 4才〜（寝具あり）', kS: '未就学児 4才〜（添い寝）', kI: '乳児 3才以下（添い寝・無料）',
+    ruleCap: '定員{cap}名（寝具の数）', ruleAdult: '大人は{n}名まで（{cap}人目は小学生以下のお子様）',
+    ruleBed: { 'シングル': '添い寝：大人1名につき1名まで', 'ダブル': '添い寝：大人と合わせて3名まで', '布団': '添い寝：布団1組につき1名まで' },
+    badAdult: '大人の人数がこのお部屋の上限を超えています。', badCap: '寝具を使うお子様を含めると定員を超えています。', badCo: '添い寝のお子様の人数が上限を超えています。',
+    consult: 'この組み合わせをご希望の場合は、お電話（{tel}）でご相談ください。',
+    coMeal: '添い寝の未就学児（4才〜）のお食事', coMealYes: 'あり（大人の食事代の50%）', coMealNo: 'なし（素泊まり料金のみ）',
+    step3b: '2. ペット', petKind2: '犬種（猫の場合は「猫」）※ペット同伴の場合は必須', errPetKind: 'ペットの種類（犬種）を入力してください。',
     pet: 'ペット可', noPet: 'ペット不可', cap: '定員', persons: '名', unavailable: 'この日程は満室',
     step3: '2. ペット・お子様', pets: 'ペットの頭数', petKind: 'ペットの種類（犬・猫など）', infants: '乳児（3才以下）', preschool: '未就学児（4才〜）', elementary: '小学生',
     petNote: 'ペット同伴の場合、2号館のお部屋は選べません。ペット宿泊費は1頭1泊2,200円です。',
@@ -101,6 +116,15 @@ var I18N = {
     closed: 'Online requests are currently closed. Please call us at {tel}.',
     step1: '1. Dates', arr: 'Check-in', dep: 'Check-out', nights: 'night(s)',
     step2: '3. Rooms & guests', roomHint: 'Choose your dates to see which rooms can be requested. Count guests aged 13 and over.',
+    roomHint2: 'Choose your dates to see which rooms can be requested. Guests aged 13 and over count as adults. After choosing a room, enter the number of children.',
+    kidsHint: 'Children using a bed or futon count toward the room capacity. Bed-sharing children sleep with an adult without their own bedding. Infants (0-3) share a bed free of charge.',
+    adults: 'Adults', kE: 'Elementary school', kP: 'Preschool 4-6 (own bedding)', kS: 'Preschool 4-6 (sharing a bed)', kI: 'Infant 0-3 (sharing a bed, free)',
+    ruleCap: 'Sleeps {cap} (beds/futons)', ruleAdult: 'up to {n} adults (the {cap}th guest must be a child of elementary age or younger)',
+    ruleBed: { 'シングル': 'bed-sharing: one child per adult', 'ダブル': 'bed-sharing: up to 3 people including adults', '布団': 'bed-sharing: one child per futon' },
+    badAdult: 'Too many adults for this room.', badCap: 'Guests using bedding exceed the room capacity.', badCo: 'Too many bed-sharing children.',
+    consult: 'For this combination, please contact us by phone ({tel}).',
+    coMeal: 'Meals for bed-sharing preschool children (4-6)', coMealYes: 'Yes (50% of the adult meal price)', coMealNo: 'No (room charge only)',
+    step3b: '2. Pets', petKind2: 'Breed (enter "cat" for cats) - required with pets', errPetKind: 'Please enter the breed of your pet.',
     pet: 'Pets OK', noPet: 'No pets', cap: 'Max', persons: '', unavailable: 'Not available',
     step3: '2. Pets & children', pets: 'Number of pets', petKind: 'Type of pet (dog, cat, etc.)', infants: 'Infants (0-3)', preschool: 'Preschool (4-6)', elementary: 'Elementary school',
     petNote: 'Rooms in Building 2 are not available with pets. Pet fee: JPY 2,200 per pet per night.',
@@ -158,11 +182,19 @@ function render() {
     '<div><label class="f">' + esc(t('arr')) + '</label><input type="date" id="arr" min="' + cfg.today + '" max="' + cfg.acceptUntil + '" value="' + form.arr + '" onchange="onDates()"></div>' +
     '<div><label class="f">' + esc(t('dep')) + '</label><input type="date" id="dep" min="' + addDays(cfg.today, 1) + '" max="' + addDays(cfg.acceptUntil, 1) + '" value="' + form.dep + '" onchange="onDates()"></div>' +
     '</div><p class="note" id="nightsTxt"></p></div>';
-  h += '<div class="card"><h2>' + esc(t('step3')) + '</h2><div class="row">' +
-    numField('pets', t('pets'), 10) + '<div><label class="f">' + esc(t('petKind')) + '</label><input id="petKind" value="' + esc(form.petKind) + '" oninput="window.form.petKind=this.value"></div>' +
-    numField('infants', t('infants'), 10) + numField('preschool', t('preschool'), 10) + numField('elementary', t('elementary'), 10) +
-    '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
-  h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint')) + '</p><div class="rooms" id="rooms"></div></div>';
+  if (cfg.kidsRules) {
+    h += '<div class="card"><h2>' + esc(t('step3b')) + '</h2><div class="row">' +
+      numField('pets', t('pets'), 10) + '<div><label class="f">' + esc(t('petKind2')) + '</label><input id="petKind" value="' + esc(form.petKind) + '" oninput="window.form.petKind=this.value"></div>' +
+      '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
+    h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint2')) + '</p><p class="note">' + esc(t('kidsHint')) + '</p>' +
+      '<div class="rooms" id="rooms"></div><div id="coMealBox"></div></div>';
+  } else {
+    h += '<div class="card"><h2>' + esc(t('step3')) + '</h2><div class="row">' +
+      numField('pets', t('pets'), 10) + '<div><label class="f">' + esc(t('petKind')) + '</label><input id="petKind" value="' + esc(form.petKind) + '" oninput="window.form.petKind=this.value"></div>' +
+      numField('infants', t('infants'), 10) + numField('preschool', t('preschool'), 10) + numField('elementary', t('elementary'), 10) +
+      '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
+    h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint')) + '</p><div class="rooms" id="rooms"></div></div>';
+  }
   h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans">' + cfg.plans.map(function (p) {
     return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="onPlan(this.value)"> ' + esc(planName(p)) + '</label>';
   }).join('') + '</div><div id="perNight"></div></div>';
@@ -294,7 +326,7 @@ function loadRange() {
   google.script.run.withSuccessHandler(function (d) {
     rangeAvail = {};
     Object.keys(d.avail).forEach(function (id) { rangeAvail[id] = d.avail[id].every(function (v) { return v === '○'; }); });
-    Object.keys(form.rooms).forEach(function (id) { if (!rangeAvail[id]) delete form.rooms[id]; });
+    Object.keys(form.rooms).forEach(function (id) { if (!rangeAvail[id]) { delete form.rooms[id]; delete form.kids[id]; } });
     renderRooms();
     updateEst();
   }).getAvailability(form.arr, n);
@@ -304,19 +336,69 @@ function renderRooms() {
   if (!el) return;
   el.innerHTML = cfg.rooms.map(function (r) {
     var ok = rangeAvail && rangeAvail[r.id] && !(form.pets > 0 && !r.pet);
-    if (!ok && form.rooms[r.id]) delete form.rooms[r.id];
+    if (!ok && form.rooms[r.id]) { delete form.rooms[r.id]; delete form.kids[r.id]; }
+    var max = cfg.kidsRules ? (r.adultMax || r.cap) : r.cap;
+    if (form.rooms[r.id] > max) form.rooms[r.id] = max;
     var sel = '';
-    for (var i = 1; i <= r.cap; i++) sel += '<option' + (form.rooms[r.id] === i ? ' selected' : '') + '>' + i + '</option>';
-    return '<div class="room' + (ok ? '' : ' dis') + '"><input type="checkbox"' + (ok ? '' : ' disabled') + (form.rooms[r.id] ? ' checked' : '') +
+    for (var i = 1; i <= max; i++) sel += '<option' + (form.rooms[r.id] === i ? ' selected' : '') + '>' + i + '</option>';
+    var row = '<div class="room' + (ok ? '' : ' dis') + '"><input type="checkbox"' + (ok ? '' : ' disabled') + (form.rooms[r.id] ? ' checked' : '') +
       ' onchange="toggleRoom(\'' + r.id + '\',this.checked)"><div class="nm">' + esc(roomLabel(r)) + '<small>' + esc(r.type) + ' / ' + esc(t('cap')) + ' ' + r.cap + esc(t('persons')) + ' / ' +
       esc(r.pet ? t('pet') : t('noPet')) + (rangeAvail && !rangeAvail[r.id] ? ' / ' + esc(t('unavailable')) : '') + '</small></div>' +
-      '<select' + (form.rooms[r.id] ? '' : ' disabled') + ' onchange="window.form.rooms[\'' + r.id + '\']=Number(this.value);updateEst()">' + sel + '</select></div>';
+      '<select' + (form.rooms[r.id] ? '' : ' disabled') + ' onchange="window.form.rooms[\'' + r.id + '\']=Number(this.value);renderRooms();updateEst()">' + sel + '</select></div>';
+    if (!cfg.kidsRules) return row;
+    return '<div class="roombox">' + row + (form.rooms[r.id] ? kidsPanel(r) : '') + '</div>';
   }).join('');
+  renderCoMeal();
 }
 function toggleRoom(id, on) {
-  if (on) form.rooms[id] = 1; else delete form.rooms[id];
+  if (on) { form.rooms[id] = 1; form.kids[id] = { e: 0, p: 0, s: 0, i: 0 }; } else { delete form.rooms[id]; delete form.kids[id]; }
   renderRooms();
   updateEst();
+}
+
+/* 部屋ごとのお子様（予約システム側が対応している場合） */
+function kidsOf(id) { return form.kids[id] || (form.kids[id] = { e: 0, p: 0, s: 0, i: 0 }); }
+function kidSelect(id, key, label, max) {
+  var k = kidsOf(id), o = '';
+  for (var i = 0; i <= max; i++) o += '<option' + (k[key] === i ? ' selected' : '') + '>' + i + '</option>';
+  return '<div><label class="f">' + esc(label) + '</label><select onchange="setKid(\'' + id + '\',\'' + key + '\',this.value)">' + o + '</select></div>';
+}
+function setKid(id, key, v) { kidsOf(id)[key] = Number(v); renderRooms(); updateEst(); }
+function ruleText(r) {
+  var max = r.adultMax || r.cap, p = [t('ruleCap').replace('{cap}', r.cap)];
+  if (max < r.cap) p.push(t('ruleAdult').replace('{n}', max).replace('{cap}', r.cap));
+  p.push(t('ruleBed')[r.bed] || t('ruleBed')['シングル']);
+  return p.join(' / ');
+}
+/* 予約システムの roomRule_ と同じ判定。合わなければ理由を返す */
+function ruleErr(r) {
+  var a = form.rooms[r.id] || 0, k = kidsOf(r.id), co = k.s + k.i, bed = r.bed || 'シングル';
+  if (a > (r.adultMax || r.cap)) return t('badAdult');
+  if (a + k.e + k.p > r.cap) return t('badCap');
+  if (bed === 'ダブル' && a + co > 3) return t('badCo');
+  if (bed === '布団' && co > a + k.e + k.p) return t('badCo');
+  if (bed === 'シングル' && co > a) return t('badCo');
+  return '';
+}
+function kidsPanel(r) {
+  var bad = ruleErr(r);
+  return '<div class="kids"><div class="rule">' + esc(ruleText(r)) + '</div>' +
+    kidSelect(r.id, 'e', t('kE'), r.cap) + kidSelect(r.id, 'p', t('kP'), r.cap) + kidSelect(r.id, 's', t('kS'), 3) + kidSelect(r.id, 'i', t('kI'), 3) +
+    (bad ? '<div class="bad">' + esc(bad + ' ' + t('consult').replace('{tel}', cfg.phone)) + '</div>' : '') + '</div>';
+}
+function kidTotals() {
+  var o = { e: 0, p: 0, s: 0, i: 0 };
+  if (!cfg.kidsRules) return { e: form.elementary, p: form.preschool, s: 0, i: form.infants };
+  Object.keys(form.rooms).forEach(function (id) { var k = kidsOf(id); o.e += k.e; o.p += k.p; o.s += k.s; o.i += k.i; });
+  return o;
+}
+function renderCoMeal() {
+  var el = document.getElementById('coMealBox');
+  if (!el) return;
+  if (!kidTotals().s) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div style="margin-top:10px"><label class="f">' + esc(t('coMeal')) + '</label><div class="plans">' +
+    '<label><input type="radio" name="coMeal"' + (form.coMeal ? ' checked' : '') + ' onchange="window.form.coMeal=true;updateEst()"> ' + esc(t('coMealYes')) + '</label>' +
+    '<label><input type="radio" name="coMeal"' + (form.coMeal ? '' : ' checked') + ' onchange="window.form.coMeal=false;updateEst()"> ' + esc(t('coMealNo')) + '</label></div></div>';
 }
 
 function estimate() {
@@ -334,10 +416,11 @@ function estimate() {
     if (!p) return null;
     for (var k = 0; k < n; k++) { if (p[ps[k]] == null) return null; total += p[ps[k]] * a; }
   }
+  var kt = kidTotals(), pre = kt.p + kt.s, preMeal = pre - (cfg.kidsRules && !form.coMeal ? kt.s : 0);
   for (var k2 = 0; k2 < n; k2++) {
     var meal = mealOf(ps[k2]);
-    total += form.preschool * (cfg.kids.pre + meal * cfg.kids.preRate);
-    total += form.elementary * (cfg.kids.elem + meal * cfg.kids.elemRate);
+    total += pre * cfg.kids.pre + preMeal * meal * cfg.kids.preRate;
+    total += kt.e * (cfg.kids.elem + meal * cfg.kids.elemRate);
   }
   total += form.pets * cfg.pet * n;
   return Math.round(total);
@@ -357,6 +440,11 @@ function send() {
   form.agree = document.getElementById('agree').checked;
   if (!form.arr || !form.dep || form.dep <= form.arr) { err.textContent = t('errDates'); return; }
   if (!Object.keys(form.rooms).length) { err.textContent = t('errRoom'); return; }
+  if (cfg.kidsRules) {
+    if (form.pets > 0 && !String(form.petKind || '').trim()) { err.textContent = t('errPetKind'); return; }
+    var badRoom = cfg.rooms.filter(function (r) { return form.rooms[r.id] && ruleErr(r); })[0];
+    if (badRoom) { err.textContent = roomLabel(badRoom) + '：' + ruleErr(badRoom) + ' ' + t('consult').replace('{tel}', cfg.phone); return; }
+  }
   if (!form.plan) { err.textContent = t('errPlan'); return; }
   var stayPlans = form.perNight ? plansForStay() : null;
   if (stayPlans && stayPlans.some(function (x) { return !x; })) { err.textContent = t('errPlan'); return; }
@@ -373,10 +461,17 @@ function send() {
     window.scrollTo(0, 0);
   }).withFailureHandler(function () { btn.disabled = false; btn.textContent = t('submit'); err.textContent = t('errNet'); })
     .createRequest({ lang: lang, device: deviceId, arr: form.arr, dep: form.dep, roomAdults: form.rooms, pets: form.pets, petKind: form.petKind,
-      infants: form.infants, preschool: form.preschool, elementary: form.elementary, plan: form.plan, plans: stayPlans, name: form.name, kana: form.kana,
+      roomKids: cfg.kidsRules ? roomKidsPayload() : undefined, preNoMeal: !!(cfg.kidsRules && kidTotals().s && !form.coMeal),
+      infants: kidTotals().i, preschool: kidTotals().p + kidTotals().s, elementary: kidTotals().e, plan: form.plan, plans: stayPlans, name: form.name, kana: form.kana,
       phone: form.phone, email: form.email, contact: form.contact, note: form.note, agree: form.agree });
 }
+function roomKidsPayload() {
+  var o = {};
+  Object.keys(form.rooms).forEach(function (id) { o[id] = kidsOf(id); });
+  return o;
+}
 function resetForm() {
+  form.kids = {}; form.coMeal = true;
   form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null;
   render(); loadGrid();
 }
