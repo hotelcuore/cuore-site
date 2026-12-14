@@ -314,7 +314,9 @@ function loadGrid() {
   var bp = document.getElementById('gPrev'), bn = document.getElementById('gNext');
   if (bp) { bp.disabled = gridStart <= cfg.today; bp.style.opacity = bp.disabled ? '0.35' : ''; bp.style.cursor = bp.disabled ? 'default' : ''; }
   if (bn) { bn.disabled = addDays(gridStart, 14) > cfg.acceptUntil; bn.style.opacity = bn.disabled ? '0.35' : ''; bn.style.cursor = bn.disabled ? 'default' : ''; }
-  google.script.run.withSuccessHandler(function (d) {
+  var first = cfg.grid && cfg.grid.start === gridStart ? cfg.grid : null;
+  cfg.grid = null;
+  var show = function (d) {
     var h = '<table class="grid"><tr><th class="room"></th>' + d.dates.map(function (x) {
       var w = new Date(x + 'T00:00:00Z').getUTCDay();
       return '<th class="' + (w === 6 ? 'sat' : w === 0 ? 'sun' : '') + '">' + Number(x.slice(5, 7)) + '/' + Number(x.slice(8)) + '<br>' + t('dow')[w] + '</th>';
@@ -324,7 +326,9 @@ function loadGrid() {
         (d.avail[r.id] || []).map(function (v) { return '<td class="' + (v === '○' ? 'o' : 'x') + '">' + v + '</td>'; }).join('') + '</tr>';
     });
     el.innerHTML = h + '</table>';
-  }).withFailureHandler(function () { el.textContent = t('errNet'); }).getAvailability(gridStart, 14);
+  };
+  if (first) { show(first); return; }
+  google.script.run.withSuccessHandler(show).withFailureHandler(function () { el.textContent = t('errNet'); }).getAvailability(gridStart, 14);
 }
 
 function applyPrefill() {
