@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宿泊者名簿｜Lakeside Hotel Cuore</title>
+<meta name="description" content="Lakeside Hotel Cuore 宿泊者名簿のご入力。Guest registration.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://hotelcuore.jp/reserve/roster/">
+
+<style>
+  :root { --bg: #f6f4ef; --card: #fff; --ink: #1f2a24; --muted: #6b746e; --line: #dcd8cf; --green: #2f4a3a; --wood: #a5794f; --err: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; line-height: 1.6; }
+  header { background: var(--green); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .lang button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+  .lang button.on { background: #fff; color: var(--green); }
+  main { max-width: 720px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 0 0 8px; color: var(--green); }
+  .note { color: var(--muted); font-size: 13px; }
+  .notice { background: #fbf6ee; border-left: 4px solid var(--wood); padding: 8px 10px; font-size: 14px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+  input, select, textarea { width: 100%; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  textarea { min-height: 70px; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+  .chk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  .sub { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; background: #faf9f6; }
+  .sub .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; }
+  button.btn { background: var(--green); color: #fff; border: 0; border-radius: 8px; padding: 11px 16px; font-size: 16px; cursor: pointer; width: 100%; }
+  button.btn:disabled { background: #9aa59e; }
+  button.add { background: #fff; color: var(--green); border: 1px solid var(--green); border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; margin-top: 10px; }
+  button.rm { background: none; border: 0; color: var(--err); font-size: 13px; cursor: pointer; }
+  .err { color: var(--err); font-size: 14px; margin-top: 8px; min-height: 1em; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 2px 10px; font-size: 14px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .hidden { display: none; }
+  img.thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <div class="lang"><button id="bJa" onclick="setLang('ja')">日本語</button> <button id="bEn" onclick="setLang('en')">English</button></div>
+</header>
+<main id="app"><div class="card">読み込み中…</div></main>
+
+<script>
+/* Apps Script の google.script.run と同じ書き方で、hotelcuore.jp から予約システムを呼ぶ */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxIJPOIJW3tJWaDmjMEChXwtmYRNz1wgjLwrcbSN8sT3iAa0bHmTGbAqKNr3puPiOL7Gw/exec', FNS = ["getRosterInit", "submitRoster"];
+  function call(fn, args, ok, ng) {
+    fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) { if (ok) ok(d.result); } else if (ng) ng(new Error((d && d.error) || 'error')); })
+      .catch(function (e) { if (ng) ng(e); });
+  }
+  function runner(ok, ng) {
+    var o = {
+      withSuccessHandler: function (h) { return runner(h, ng); },
+      withFailureHandler: function (h) { return runner(ok, h); }
+    };
+    FNS.forEach(function (n) { o[n] = function () { call(n, Array.prototype.slice.call(arguments), ok, ng); }; });
+    return o;
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+var QS = new URLSearchParams(location.search);
+function qsDate(k) { var v = QS.get(k) || ''; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+</script>
+<script>
+window.onerror = function (m, s, l) { document.getElementById('app').innerHTML = '<div class="card">Error: ' + m + ' (' + l + ')</div>'; };
+</script>
+<script>
+var lang = QS.get('lang') === 'en' ? 'en' : 'ja';
+var token = String(QS.get('t') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+var last4 = '', init = null, state = null;
+
+var T = {
+  ja: {
+    ttl: 'Lakeside Hotel Cuore 宿泊者名簿',
+    verifyTitle: '本人確認', verifyBody: 'ご予約時にお伝えいただいたお電話番号の下4桁を入力してください。', verifyBtn: '次へ',
+    notfound: 'このURLは無効です。お手数ですがお電話でお問い合わせください。', locked: '入力を5回間違えたため、30分ほど時間をおいてお試しください。', blocked: '安全のため、この画面を停止しました。お手数ですが、お電話でお問い合わせください。',
+    mismatch: '番号が一致しません。', left: 'あと{n}回まで入力できます。',
+    lead: '旅館業法と福島県の定めにより、ご宿泊の皆さまのお名前とご年齢、代表者のご住所をお伺いしています。「必須」の項目だけご入力いただければ送信できます。そのほかは任意ですが、ご入力いただくとご滞在の準備に役立ちます。ご入力いただいた内容は、宿泊者名簿の作成と、ご滞在時のサービスのためにのみ利用します。',
+    returning: '前回ご登録いただいた内容を表示しています。変更があれば修正してください。', already: 'この予約の名簿はすでにご入力済みです。修正があれば、もう一度送信してください。',
+    bk: 'ご予約内容', bkDate: 'ご宿泊日', bkRoom: 'お部屋', bkPeople: '人数', adults: '大人', elem: '小学生', pre: '未就学児', inf: '乳児', nights: '泊',
+        rep: 'ご予約者（代表者）', name: 'お名前（必須）', kana: 'ふりがな（任意）', age: '年齢（必須）', birthday: 'お誕生日（任意・例 05-21）', anniv: '記念日（任意・例 結婚記念日 10-12）', zip: '郵便番号（任意）', address: 'ご住所（必須）', email: 'メールアドレス（任意）',
+    abroad: '日本国内に住所がない方', country: '国籍（必須）', passport: '旅券番号（パスポート番号・必須）', passportNote: 'チェックイン時にパスポートを確認し、写しを保存させていただきます。',
+    guests: 'ご同行の皆さま', guestsNote: '代表者以外のすべての方（お子さまを含む）をご入力ください。ご予約人数：{p}', members: '前回ご一緒だった方（今回ご同行の方にチェック）',
+    guest: '同行者', addGuest: '＋ 同行者を追加', relation: 'ご関係', rels: ['家族', '友人', 'その他'], same: '代表者と同じ住所', remove: '削除',
+    pets: 'ペット（任意）', petsNote: 'ご一緒のペットをご入力ください。写真はスタッフがお名前を覚えるために使います（任意）。', prevPets: '前回ご一緒だったペット（今回ご一緒の子にチェック）',
+        pet: 'ペット', addPet: '＋ ペットを追加', petName: 'お名前', petKind: '種類（例：柴犬、猫）', petAge: '年齢', petBirthday: 'お誕生日（任意・例 04-10）', photo: '写真（任意）', newPhoto: '写真を更新（任意）',
+    stay: 'ご滞在について（任意）', purpose: 'ご旅行の目的', purposes: ['観光・休養', 'お誕生日', '記念日', 'お仕事', 'その他'], purposeDetail: 'お誕生日・記念日の場合、どなたの何の日か（任意・例 妻の誕生日）', enjoy: '当館で楽しみにしていること・お好きなこと（任意・例 サウナ、星空、地酒）', food: '食事の好み・アレルギー（ある場合）',
+    source: '当館を何でお知りになりましたか', sources: ['Instagram', 'Google検索', '知人の紹介', '旅行サイト', '以前から知っていた', 'その他'],
+    consent: '確認と同意', confirm: '入力内容に誤りがないことを確認しました（必須）', news: 'Cuoreからのお知らせ（季節のご案内など）を受け取る', photoConsent: 'ペットの写真の撮影・保存に同意する',
+    submit: '送信する', sending: '送信中…', doneTitle: 'ありがとうございました', doneBody: '宿泊者名簿のご入力を受け付けました。ご到着を心よりお待ちしております。',
+    e: { confirm: '内容の確認にチェックしてください。', repName: '代表者のお名前を入力してください。', repAge: '代表者の年齢を入力してください。', repAddress: '代表者のご住所を入力してください。',
+      passport: '国籍と旅券番号を入力してください。', guest: '{i}人目の同行者のお名前と年齢を入力してください。', guestAddress: '{i}人目の同行者のご住所を入力してください。', net: '通信に失敗しました。時間をおいてお試しください。' }
+  },
+  en: {
+    ttl: 'Lakeside Hotel Cuore Guest Registration',
+    verifyTitle: 'Verification', verifyBody: 'Please enter the last 4 digits of the phone number you gave when booking.', verifyBtn: 'Next',
+    notfound: 'This link is not valid. Please contact us by phone.', locked: 'Too many attempts. Please try again in about 30 minutes.', blocked: 'For your security, this page has been locked. Please contact us by phone.',
+    mismatch: 'The number does not match.', left: '{n} attempts left.',
+    lead: 'Japanese law and Fukushima Prefecture require us to record the name and age of every guest and the address of the lead guest. Only the fields marked required are needed to submit; everything else is optional but helps us prepare for your stay. Your information is used only for the guest register and for your stay.',
+    returning: 'We have filled in the details from your previous stay. Please correct anything that has changed.', already: 'This form has already been submitted. You can submit it again to make corrections.',
+    bk: 'Your booking', bkDate: 'Dates', bkRoom: 'Room(s)', bkPeople: 'Guests', adults: 'Adults', elem: 'Elementary', pre: 'Preschool', inf: 'Infants', nights: 'night(s)',
+        rep: 'Lead guest', name: 'Full name (required)', kana: 'Name (alphabet, optional)', age: 'Age (required)', birthday: 'Birthday (optional, e.g. 05-21)', anniv: 'Anniversary (optional, e.g. wedding 10-12)', zip: 'Postal code (optional)', address: 'Address (required)', email: 'Email (optional)',
+    abroad: 'I do not have an address in Japan', country: 'Nationality (required)', passport: 'Passport number (required)', passportNote: 'We will check your passport and keep a copy at check-in, as required by law.',
+    guests: 'Other guests', guestsNote: 'Please enter everyone other than the lead guest, including children. Booking: {p}', members: 'Guests from your previous stay (tick those joining this time)',
+    guest: 'Guest', addGuest: '+ Add a guest', relation: 'Relationship', rels: ['家族', '友人', 'その他'], relLabels: ['Family', 'Friend', 'Other'], same: 'Same address as lead guest', remove: 'Remove',
+    pets: 'Pets (optional)', petsNote: 'Please tell us about the pets joining you. Photos help our staff remember their names (optional).', prevPets: 'Pets from your previous stay (tick those joining)',
+        pet: 'Pet', addPet: '+ Add a pet', petName: 'Name', petKind: 'Type (e.g. Shiba dog, cat)', petAge: 'Age', petBirthday: 'Birthday (optional, e.g. 04-10)', photo: 'Photo (optional)', newPhoto: 'Update photo (optional)',
+    stay: 'About your stay (optional)', purpose: 'Purpose of your trip', purposes: ['観光・休養', 'お誕生日', '記念日', 'お仕事', 'その他'], purposeLabels: ['Leisure', 'Birthday', 'Anniversary', 'Business', 'Other'], purposeDetail: 'For a birthday or anniversary, whose and what (optional)', enjoy: 'What are you looking forward to here? (optional, e.g. sauna, stargazing, local sake)',
+    food: 'Food preferences or allergies (if any)',
+    source: 'How did you hear about us?', sources: ['Instagram', 'Google検索', '知人の紹介', '旅行サイト', '以前から知っていた', 'その他'], sourceLabels: ['Instagram', 'Google search', 'Friend', 'Travel site', 'Already knew', 'Other'],
+    consent: 'Confirmation', confirm: 'I confirm the information above is correct (required)', news: 'I would like to receive news from Cuore', photoConsent: 'I agree that photos of my pet(s) may be taken and kept',
+    submit: 'Submit', sending: 'Sending…', doneTitle: 'Thank you', doneBody: 'Your guest registration has been received. We look forward to welcoming you.',
+    e: { confirm: 'Please tick the confirmation box.', repName: 'Please enter the lead guest\'s name.', repAge: 'Please enter the lead guest\'s age.', repAddress: 'Please enter the lead guest\'s address.',
+      passport: 'Please enter nationality and passport number.', guest: 'Please enter the name and age of guest {i}.', guestAddress: 'Please enter the address of guest {i}.', net: 'Connection failed. Please try again later.' }
+  }
+};
+function t(k) { return T[lang][k]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function lbl(key, labelsKey, v) { var a = t(key), b = t(labelsKey); var i = a.indexOf(v); return b && i >= 0 ? b[i] : v; }
+function opts(key, labelsKey, sel) { return '<option value=""></option>' + t(key).map(function (v) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(lbl(key, labelsKey, v)) + '</option>'; }).join(''); }
+
+function setLang(l) { saveInputs(); lang = l; draw(); }
+function draw() {
+  document.getElementById('ttl').textContent = t('ttl');
+  document.getElementById('bJa').className = lang === 'ja' ? 'on' : '';
+  document.getElementById('bEn').className = lang === 'en' ? 'on' : '';
+  if (!token) { msg(t('notfound')); return; }
+  if (!init) drawVerify(); else if (state && state.done) drawDone(); else drawForm();
+}
+function msg(s) { document.getElementById('app').innerHTML = '<div class="card">' + esc(s) + '</div>'; }
+
+function drawVerify(err) {
+  document.getElementById('app').innerHTML = '<div class="card"><h2>' + esc(t('verifyTitle')) + '</h2><p>' + esc(t('verifyBody')) + '</p>' +
+    '<input id="l4" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(last4) + '" style="max-width:160px;font-size:22px;letter-spacing:6px">' +
+    '<div class="err" id="verr">' + esc(err || '') + '</div><button class="btn" id="vbtn" style="margin-top:8px" onclick="verify()">' + esc(t('verifyBtn')) + '</button></div>';
+}
+function verify() {
+  last4 = document.getElementById('l4').value.replace(/\D/g, '');
+  document.getElementById('vbtn').disabled = true;
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r.ok) {
+      if (r.code === 'notfound') return msg(t('notfound'));
+      if (r.code === 'locked') return msg(t('locked'));
+      if (r.code === 'blocked') return msg(t('blocked'));
+      return drawVerify(t('mismatch') + (r.left > 0 ? ' ' + t('left').replace('{n}', r.left) : ''));
+    }
+    init = r;
+    var b = r.booking, rep = r.rep || {};
+    state = {
+            rep: { name: rep.name || b.name || '', kana: rep.kana || b.kana || '', age: rep.age || '', birthday: rep.birthday || '', anniversary: rep.anniversary || '', zip: rep.zip || '', address: rep.address || '',
+        email: rep.email || b.email || '', abroad: !!rep.abroad, country: rep.country || '', passport: '' },
+      members: (r.members || []).map(function (m) { return { id: m.id, name: m.name, age: m.age, on: false, relation: '家族' }; }),
+            guests: [], prevPets: (r.pets || []).map(function (p) { return { id: p.id, name: p.name, kind: p.kind, age: p.age, birthday: p.birthday || '', on: false, photo: '' }; }),
+      pets: [], purpose: '', purposeDetail: '', enjoy: '', food: '', source: '', confirm: false, news: false, photoConsent: false
+    };
+    var expected = b.adults + b.elementary + b.preschool + b.infants - 1;
+    if (!r.returning) for (var i = 0; i < Math.max(0, Math.min(expected, 10)); i++) state.guests.push(newGuest());
+        if (!r.returning) for (var j = 0; j < Math.min(b.pets, 5); j++) state.pets.push({ name: '', kind: '', age: '', birthday: '', photo: '' });
+    drawForm();
+  }).withFailureHandler(function () { drawVerify(t('e').net); }).getRosterInit(token, last4);
+}
+function newGuest() { return { name: '', kana: '', age: '', birthday: '', relation: '', sameAddress: true, address: '', abroad: false, country: '', passport: '' }; }
+
+function drawForm(err) {
+  var b = init.booking, s = state, h = '';
+  var people = t('adults') + b.adults + (b.elementary ? '・' + t('elem') + b.elementary : '') + (b.preschool ? '・' + t('pre') + b.preschool : '') + (b.infants ? '・' + t('inf') + b.infants : '');
+  h += '<div class="card"><p>' + esc(t('lead')) + '</p>' + (init.returning ? '<div class="notice">' + esc(t('returning')) + '</div>' : '') +
+    (init.submitted ? '<div class="notice" style="margin-top:6px">' + esc(t('already')) + '</div>' : '') + '</div>';
+  h += '<div class="card"><h2>' + esc(t('bk')) + '</h2><div class="kv"><div>' + esc(t('bkDate')) + '</div><div>' + esc(b.arr + ' 〜 ' + b.dep + '（' + b.nights + ' ' + t('nights') + '）') + '</div>' +
+    '<div>' + esc(t('bkRoom')) + '</div><div>' + esc(b.rooms) + '</div><div>' + esc(t('bkPeople')) + '</div><div>' + esc(people) + '</div></div></div>';
+
+  h += '<div class="card"><h2>' + esc(t('rep')) + '</h2><div class="row">' +
+        fld('r_name', t('name'), s.rep.name) + fld('r_kana', t('kana'), s.rep.kana) + fld('r_age', t('age'), s.rep.age, 'number') + fld('r_birthday', t('birthday'), s.rep.birthday) + fld('r_anniversary', t('anniv'), s.rep.anniversary) +
+    '</div>' + chk('r_abroad', t('abroad'), s.rep.abroad, 'saveInputs();drawForm()') +
+    (s.rep.abroad ? '<div class="row">' + fld('r_country', t('country'), s.rep.country) + fld('r_passport', t('passport'), s.rep.passport) + '</div><p class="note">' + esc(t('passportNote')) + '</p>'
+      : '<div class="row">' + fld('r_zip', t('zip'), s.rep.zip) + '</div><div style="margin-top:8px">' + fld('r_address', t('address'), s.rep.address) + '</div>') +
+    '<div style="margin-top:8px">' + fld('r_email', t('email'), s.rep.email, 'email') + '</div></div>';
+
+  h += '<div class="card"><h2>' + esc(t('guests')) + '</h2><p class="note">' + esc(t('guestsNote').replace('{p}', people)) + '</p>';
+  if (s.members.length) {
+    h += '<div class="sub"><div class="hd">' + esc(t('members')) + '</div>' + s.members.map(function (m, i) {
+      return '<div class="row" style="align-items:end;margin-bottom:6px"><label class="chk" style="margin:0"><input type="checkbox" id="m_on_' + i + '"' + (m.on ? ' checked' : '') + '> <span>' + esc(m.name) + '</span></label>' +
+        fld('m_age_' + i, t('age'), m.age, 'number') + '<div><label class="f">' + esc(t('relation')) + '</label><select id="m_rel_' + i + '">' + opts('rels', 'relLabels', m.relation) + '</select></div></div>';
+    }).join('') + '</div>';
+  }
+  h += s.guests.map(function (g, i) {
+    return '<div class="sub"><div class="hd"><span>' + esc(t('guest')) + ' ' + (i + 1) + '</span><button class="rm" onclick="saveInputs();state.guests.splice(' + i + ',1);drawForm()">' + esc(t('remove')) + '</button></div><div class="row">' +
+            fld('g_name_' + i, t('name'), g.name) + fld('g_kana_' + i, t('kana'), g.kana) + fld('g_age_' + i, t('age'), g.age, 'number') + fld('g_birthday_' + i, t('birthday'), g.birthday) +
+      '<div><label class="f">' + esc(t('relation')) + '</label><select id="g_rel_' + i + '">' + opts('rels', 'relLabels', g.relation) + '</select></div></div>' +
+      chk('g_same_' + i, t('same'), g.sameAddress && !g.abroad, 'saveInputs();drawForm()') + chk('g_abroad_' + i, t('abroad'), g.abroad, 'saveInputs();drawForm()') +
+      (g.abroad ? '<div class="row">' + fld('g_country_' + i, t('country'), g.country) + fld('g_passport_' + i, t('passport'), g.passport) + '</div>'
+        : (!g.sameAddress ? fld('g_address_' + i, t('address'), g.address) : '')) + '</div>';
+  }).join('');
+  h += '<button class="add" onclick="saveInputs();state.guests.push(newGuest());drawForm()">' + esc(t('addGuest')) + '</button></div>';
+
+  h += '<div class="card"><h2>' + esc(t('pets')) + '</h2><p class="note">' + esc(t('petsNote')) + '</p>';
+  if (s.prevPets.length) {
+    h += '<div class="sub"><div class="hd">' + esc(t('prevPets')) + '</div>' + s.prevPets.map(function (p, i) {
+            return '<div style="margin-bottom:6px"><label class="chk" style="margin:0"><input type="checkbox" id="pp_on_' + i + '"' + (p.on ? ' checked' : '') + '> <span>' + esc(p.name + '（' + p.kind + (p.age !== '' ? '・' + p.age : '') + '）') + '</span></label>' +
+        '<div class="row" style="margin-top:4px">' + fld('pp_bd_' + i, t('petBirthday'), p.birthday) + '</div>' +
+        '<label class="f">' + esc(t('newPhoto')) + '</label><input type="file" accept="image/*" onchange="loadPhoto(this,\'pp\',' + i + ')">' + (p.photo ? '<img class="thumb" src="' + p.photo + '">' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  h += s.pets.map(function (p, i) {
+    return '<div class="sub"><div class="hd"><span>' + esc(t('pet')) + ' ' + (i + 1) + '</span><button class="rm" onclick="saveInputs();state.pets.splice(' + i + ',1);drawForm()">' + esc(t('remove')) + '</button></div><div class="row">' +
+            fld('p_name_' + i, t('petName'), p.name) + fld('p_kind_' + i, t('petKind'), p.kind) + fld('p_age_' + i, t('petAge'), p.age, 'number') + fld('p_bd_' + i, t('petBirthday'), p.birthday) + '</div>' +
+      '<label class="f" style="margin-top:8px">' + esc(t('photo')) + '</label><input type="file" accept="image/*" onchange="loadPhoto(this,\'p\',' + i + ')">' + (p.photo ? '<img class="thumb" src="' + p.photo + '">' : '') + '</div>';
+  }).join('');
+    h += '<button class="add" onclick="saveInputs();state.pets.push({name:\'\',kind:\'\',age:\'\',birthday:\'\',photo:\'\'});drawForm()">' + esc(t('addPet')) + '</button></div>';
+
+  h += '<div class="card"><h2>' + esc(t('stay')) + '</h2><div class="row"><div><label class="f">' + esc(t('purpose')) + '</label><select id="purpose">' + opts('purposes', 'purposeLabels', s.purpose) + '</select></div>' +
+        (init.returning ? '' : '<div><label class="f">' + esc(t('source')) + '</label><select id="source">' + opts('sources', 'sourceLabels', s.source) + '</select></div>') + '</div>' +
+    '<div style="margin-top:8px">' + fld('purposeDetail', t('purposeDetail'), s.purposeDetail) + '</div>' +
+    '<div style="margin-top:8px">' + fld('enjoy', t('enjoy'), s.enjoy) + '</div>' +
+    '<div style="margin-top:8px"><label class="f">' + esc(t('food')) + '</label><textarea id="food">' + esc(s.food) + '</textarea></div></div>';
+
+  h += '<div class="card"><h2>' + esc(t('consent')) + '</h2>' + chk('confirm', t('confirm'), s.confirm) + chk('news', t('news'), s.news) +
+    ((s.pets.length || s.prevPets.length) ? chk('photoConsent', t('photoConsent'), s.photoConsent) : '') +
+    '<div class="err" id="ferr">' + esc(err || '') + '</div><button class="btn" id="sbtn" onclick="submitForm()">' + esc(t('submit')) + '</button></div>';
+  document.getElementById('app').innerHTML = h;
+}
+function fld(id, label, v, type) { return '<div><label class="f">' + esc(label) + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(v) + '"></div>'; }
+function chk(id, label, on, onchange) { return '<label class="chk"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (onchange ? ' onchange="' + onchange + '"' : '') + '> <span>' + esc(label) + '</span></label>'; }
+function v(id) { var e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : undefined; }
+function keep(o, k, id) { var x = v(id); if (x !== undefined) o[k] = x; }
+
+function saveInputs() {
+  if (!state) return;
+  var r = state.rep;
+    ['name', 'kana', 'age', 'birthday', 'anniversary', 'zip', 'address', 'email', 'abroad', 'country', 'passport'].forEach(function (k) { keep(r, k, 'r_' + k); });
+  state.members.forEach(function (m, i) { keep(m, 'on', 'm_on_' + i); keep(m, 'age', 'm_age_' + i); keep(m, 'relation', 'm_rel_' + i); });
+  state.guests.forEach(function (g, i) {
+        keep(g, 'name', 'g_name_' + i); keep(g, 'kana', 'g_kana_' + i); keep(g, 'age', 'g_age_' + i); keep(g, 'birthday', 'g_birthday_' + i); keep(g, 'relation', 'g_rel_' + i);
+    keep(g, 'sameAddress', 'g_same_' + i); keep(g, 'abroad', 'g_abroad_' + i); keep(g, 'address', 'g_address_' + i); keep(g, 'country', 'g_country_' + i); keep(g, 'passport', 'g_passport_' + i);
+  });
+    state.prevPets.forEach(function (p, i) { keep(p, 'on', 'pp_on_' + i); keep(p, 'birthday', 'pp_bd_' + i); });
+  state.pets.forEach(function (p, i) { keep(p, 'name', 'p_name_' + i); keep(p, 'kind', 'p_kind_' + i); keep(p, 'age', 'p_age_' + i); keep(p, 'birthday', 'p_bd_' + i); });
+  ['purpose', 'purposeDetail', 'enjoy', 'source', 'food', 'confirm', 'news', 'photoConsent'].forEach(function (k) { keep(state, k, k); });
+}
+
+function loadPhoto(input, kind, i) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  saveInputs();
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 1000, w = img.width, hgt = img.height, sc = Math.min(1, max / Math.max(w, hgt));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * sc); c.height = Math.round(hgt * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL('image/jpeg', 0.8);
+      if (kind === 'pp') { state.prevPets[i].photo = data; state.prevPets[i].on = true; } else state.pets[i].photo = data;
+      drawForm();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitForm() {
+  saveInputs();
+  var s = state, E = t('e');
+  if (!s.confirm) return drawForm(E.confirm);
+  var guests = s.members.filter(function (m) { return m.on; }).map(function (m) { return { id: m.id, name: m.name, age: m.age, relation: m.relation || '家族', sameAddress: true }; })
+    .concat(s.guests.filter(function (g) { return String(g.name).trim() || String(g.age).trim(); }).map(function (g) {
+            return { name: g.name, kana: g.kana, age: g.age, birthday: g.birthday, relation: g.relation, sameAddress: !!g.sameAddress, address: g.address, abroad: !!g.abroad, country: g.country, passport: g.passport };
+    }));
+  var data = {
+    confirm: true, rep: s.rep, guests: guests,
+    petIds: s.prevPets.filter(function (p) { return p.on; }).map(function (p) { return p.id; }),
+    petPhotos: s.prevPets.filter(function (p) { return p.on && p.photo; }).map(function (p) { return { id: p.id, photo: p.photo }; }),
+        petBirthdays: s.prevPets.filter(function (p) { return p.on && String(p.birthday || '').trim(); }).map(function (p) { return { id: p.id, birthday: p.birthday }; }),
+    newPets: s.pets.filter(function (p) { return String(p.name).trim(); }), purpose: s.purpose, purposeDetail: s.purposeDetail, enjoy: s.enjoy, food: s.food, newsletter: !!s.news, photoConsent: !!s.photoConsent
+  };
+  data.rep.source = s.source;
+  var btn = document.getElementById('sbtn');
+  btn.disabled = true; btn.textContent = t('sending');
+  google.script.run.withSuccessHandler(function (r) {
+    if (r.ok) { state.done = true; drawDone(); window.scrollTo(0, 0); return; }
+    var m = E[r.code] || E.net;
+    if (r.index !== undefined) m = m.replace('{i}', r.index + 1);
+    drawForm(m);
+  }).withFailureHandler(function () { drawForm(E.net); }).submitRoster(token, last4, data);
+}
+function drawDone() { document.getElementById('app').innerHTML = '<div class="card" style="text-align:center;padding:28px 14px"><h2>' + esc(t('doneTitle')) + '</h2><p>' + esc(t('doneBody')) + '</p></div>'; }
+
+draw();
+</script>
+</body>
+</html>
+

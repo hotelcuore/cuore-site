@@ -1,6 +1,6 @@
-"""予約ページ（宿泊・サウナ）を hotelcuore.jp 用に組み立てる。
-元: tools/reserve-src/*.src.html（Apps Script の request.html / saunapage.html をそのまま写したもの）
-先: reserve/index.html（宿泊）, reserve/sauna/index.html（サウナ）
+"""予約ページ（宿泊・サウナ・宿泊者名簿）を hotelcuore.jp 用に組み立てる。
+元: tools/reserve-src/*.src.html（Apps Script の request.html / saunapage.html / roster.html をそのまま写したもの）
+先: reserve/index.html（宿泊）, reserve/sauna/index.html（サウナ）, reserve/roster/index.html（宿泊者名簿）
 google.script.run を、Apps Script の doPost を呼ぶ同じ形の小さな置き換えに差し替える。
 使い方: python3 tools/reserve_build.py <サイトのルート>
 """
@@ -42,14 +42,14 @@ HEAD = """<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="canonical" href="https://hotelcuore.jp%s">
 """
 
-def build(src, dst, title, desc, path, repl):
+def build(src, dst, title, desc, path, repl, shim=None):
     s = open(os.path.join(HERE, 'reserve-src', src), encoding='utf-8').read()
     for a, b in repl:
         assert s.count(a) == 1, (src, a, s.count(a))
         s = s.replace(a, b)
     assert '<?' not in s, src
     s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + HEAD % (title, desc, path), 1)
-    s = s.replace('<script>', SHIM + '<script>', 1)
+    s = s.replace('<script>', (shim or SHIM) + '<script>', 1)
     os.makedirs(os.path.dirname(os.path.join(ROOT, dst)), exist_ok=True)
     open(os.path.join(ROOT, dst), 'w', encoding='utf-8').write(s)
     print('wrote', dst, len(s))
@@ -69,3 +69,14 @@ build('saunapage.src.html', 'reserve/sauna/index.html',
       '/reserve/sauna/',
       [("var lang = '<?!= lang ?>';", LANG),
        ("var token = '<?!= token ?>';", "var token = String(QS.get('t') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);")])
+# 宿泊者名簿：呼べるのは名簿の2つの関数だけ
+ROSTER_SHIM = SHIM.replace(repr(FNS).replace("'", '"'), repr(['getRosterInit', 'submitRoster']).replace("'", '"'))
+assert ROSTER_SHIM != SHIM
+build('roster.src.html', 'reserve/roster/index.html',
+      '宿泊者名簿｜Lakeside Hotel Cuore',
+      'Lakeside Hotel Cuore 宿泊者名簿のご入力。Guest registration.',
+      '/reserve/roster/',
+      [("var lang = '<?!= lang ?>';", LANG),
+       ("var token = '<?!= token ?>';", "var token = String(QS.get('t') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);"),
+       ('<base target="_top">', '<base target="_top">\n<meta name="robots" content="noindex, nofollow">')],
+      ROSTER_SHIM)
