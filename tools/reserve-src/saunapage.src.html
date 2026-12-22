@@ -77,7 +77,7 @@ var T = {
     dayNotes: ['サウナ（約3時間）の後、館内ラウンジでご入浴・ご休憩（約1時間）いただけます。', 'お支払いはキャッシュレス決済のみです。', 'ご予約時間の20分前から、1号館で受付をいたします。'],
     pick: '時間帯を選ぶ', pickNote: '○を押して選んでください。もう一度押すと取り消せます。', prev: '← 前へ', next: '次へ →',
     legend: '○ 空き　× 埋まり・受付終了', legendG: '○ 空き　× 埋まり・受付終了　－ ご宿泊日程の外　済 お申込済み',
-    youPick: '選んだ時間帯', none: 'まだ選ばれていません', maxDay: '日帰りは1回につき1枠です。', maxGuest: 'Webからのお申込は、ご宿泊1件につき2枠までです。',
+    youPick: '選んだ時間帯', none: 'まだ選ばれていません', maxDay: '日帰りは1回につき1枠です。', maxGuest: 'Webからのお申込は、ご宿泊1泊につき2枠までです。',
     people: '人数', name: 'お名前', kana: 'ふりがな', phone: 'お電話番号', email: 'メールアドレス（確定のご連絡に使います）',
     rental: 'レンタル（任意）', hat: 'サウナハット（{p}円）', poncho: 'ポンチョ（{p}円）', towel: 'バスタオル（{p}円）', set: 'ハット・ポンチョのセット（{p}円）',
     yuami: '湯浴み着（{p}円・1着のみ）', note: 'ご要望（任意）', estimate: '料金の目安', taxNote: '税込。当日のご追加やご変更により、料金が変わる場合があります。', bdSauna: 'サウナ利用料', bdSlots: '{n}枠', bdSecond: '2枠目の料金', bdTotal: '合計（{n}名様）',
@@ -98,7 +98,7 @@ var T = {
     dayNotes: ['After about 3 hours of sauna, you may bathe and rest in our lounge for about 1 hour.', 'Cashless payment only.', 'Reception opens 20 minutes before your slot at Building 1.'],
     pick: 'Choose a time slot', pickNote: 'Tap ○ to choose. Tap again to cancel.', prev: '← Prev', next: 'Next →',
     legend: '○ available  × taken / closed', legendG: '○ available  × taken / closed  - outside your stay  済 requested',
-    youPick: 'Your selection', none: 'Nothing selected yet', maxDay: 'Day visitors can request one slot at a time.', maxGuest: 'Up to 2 slots per stay can be requested online.',
+    youPick: 'Your selection', none: 'Nothing selected yet', maxDay: 'Day visitors can request one slot at a time.', maxGuest: 'Up to 2 slots per night of your stay can be requested online.',
     people: 'Number of people', name: 'Full name', kana: 'Name (alphabet)', phone: 'Phone number', email: 'Email (for confirmation)',
     rental: 'Rentals (optional)', hat: 'Sauna hat (JPY {p})', poncho: 'Poncho (JPY {p})', towel: 'Bath towel (JPY {p})', set: 'Hat & poncho set (JPY {p})',
     yuami: 'Bathing gown (JPY {p}, only one)', note: 'Requests (optional)', estimate: 'Estimated price', taxNote: 'Tax included. The price may change with additions or changes on the day.', bdSauna: 'Sauna', bdSlots: '{n} slot(s)', bdSecond: '2nd-slot rate', bdTotal: 'Total for {n} guest(s)',
@@ -231,7 +231,7 @@ function breakdownItems() {
   if (!p || !picks.length) return out;
   var base;
   if (mode === 'guest') {
-    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return k === 1 ? one : two + one * (k - 2); };
+    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return Math.floor(k / 2) * two + (k % 2) * one; };
     var before = guest.mine.length;
     base = g(before + picks.length) - g(before);
   } else {
@@ -262,7 +262,7 @@ function toggle(d, k) {
   picks.forEach(function (p, j) { if (p.date === d && p.k === k) i = j; });
   if (i >= 0) picks.splice(i, 1);
   else {
-    var max = mode === 'guest' ? 2 - guest.mine.length : 1;
+    var max = mode === 'guest' ? (guest.maxSlots || 2) - guest.mine.length : 1;
     if (mode === 'day') picks = [];
     if (picks.length >= max) { drawMain(); document.getElementById('perr').textContent = mode === 'guest' ? t('maxGuest') : t('maxDay'); return; }
     picks.push({ date: d, k: k });
@@ -275,7 +275,7 @@ function estimate() {
   var P = cfg.price, p = Number(form.people || 0), total = 0;
   if (!p || !picks.length) return 0;
   if (mode === 'guest') {
-    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return k === 1 ? one : two + one * (k - 2); };
+    var g = function (k) { if (k <= 0) return 0; var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p; return Math.floor(k / 2) * two + (k % 2) * one; };
     var before = guest.mine.length;
     total = g(before + picks.length) - g(before) + Number(form.set || 0) * P.set;
   } else {

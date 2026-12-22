@@ -213,6 +213,7 @@ function render() {
   h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans">' + cfg.plans.map(function (p) {
     return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="onPlan(this.value)"> ' + esc(planName(p)) + '</label>';
   }).join('') + '</div><div id="perNight"></div></div>';
+  h += '<div class="card" id="saunaCard" style="display:none"></div>';
   h += '<div class="card"><h2>' + esc(t('step5')) + '</h2><div class="row">' +
     textField('name', t('name')) + textField('kana', t('kana')) + textField('phone', t('phone'), 'tel') + textField('email', t('email'), 'email') +
     '<div><label class="f">' + esc(t('contact')) + '</label><select id="contact" onchange="window.form.contact=this.value"><option value=""></option>' +
@@ -344,6 +345,8 @@ function loadRange() {
   if (n < 1 || n > 30) return;
   google.script.run.withSuccessHandler(function (d) {
     rangeAvail = {};
+    rangeSauna = d.sauna || null;
+    sz().picks = sz().picks.filter(function (p) { return rangeSauna && rangeSauna.avail && rangeSauna.avail[p.date] && rangeSauna.avail[p.date][p.k] === '○' && p.date >= form.arr && p.date <= form.dep; });
     Object.keys(d.avail).forEach(function (id) { rangeAvail[id] = d.avail[id].every(function (v) { return v === '○'; }); });
     Object.keys(form.rooms).forEach(function (id) { if (!rangeAvail[id]) { delete form.rooms[id]; delete form.kids[id]; } });
     renderRooms();
@@ -351,6 +354,7 @@ function loadRange() {
   }).getAvailability(form.arr, n);
 }
 function renderRooms() {
+  renderSauna();
   var el = document.getElementById('rooms');
   if (!el) return;
   el.innerHTML = cfg.rooms.map(function (r) {
@@ -444,6 +448,83 @@ function estimate() {
   total += form.pets * cfg.pet * n;
   return Math.round(total);
 }
+/* ===== サウナも一緒に申し込む（2026-12-22） ===== */
+var rangeSauna = null;
+var SZT = {
+  ja: { title: 'サウナ（任意）', lead: '湖畔の木造サウナを、1枠1組の貸切でご利用いただけます。ご希望の方だけお選びください。', want: 'サウナも希望する',
+    limit: '選べるのは1泊につき2枠まで（このご滞在は{n}枠まで）。選択中 {c}枠', legend: '○ 空き　× 埋まり・受付終了　もう一度押すと取り消せます。',
+    arrDay: '到着日', depDay: '出発日', people: 'サウナの人数', price: 'サウナ料金の目安', none: 'このご日程では、Webで申し込めるサウナの空きがありません。',
+    priceNote: '1人あたり（税込）：2枠ごとに{g2}円、1枠だけなら{g1}円。1名でのご利用は2枠ごとに{g2s}円、1枠だけなら{g1s}円。宿泊料金の目安には含まれません。',
+    errPick: 'サウナの時間帯を選んでください。', errPeople: 'サウナの人数を選んでください。',
+    done: 'サウナのお申込も受け付けました。宿泊の確定と一緒にご連絡いたします。' },
+  en: { title: 'Sauna (optional)', lead: 'Our wooden lakeside sauna is reserved for one group per slot. Choose only if you would like to use it.', want: 'I would also like to book the sauna',
+    limit: 'Up to 2 slots per night ({n} slots for this stay). Selected: {c}', legend: '○ available  × taken / closed  Tap again to cancel.',
+    arrDay: 'arrival', depDay: 'departure', people: 'Sauna guests', price: 'Estimated sauna price', none: 'No sauna slots are available online for these dates.',
+    priceNote: 'Per person (tax incl.): JPY {g2} for every 2 slots, JPY {g1} for a single slot. Single use: JPY {g2s} for every 2 slots, JPY {g1s} for a single slot. Not included in the room estimate.',
+    errPick: 'Please choose a sauna time slot.', errPeople: 'Please choose the number of sauna guests.',
+    done: 'Your sauna request has also been received. We will confirm it together with your stay.' }
+};
+function szt(k) { return (SZT[lang] || SZT.ja)[k]; }
+function sz() { if (!form.sauna) form.sauna = { on: false, picks: [], people: 0 }; return form.sauna; }
+function szMax() { return 2 * Math.max(1, stayNights()); }
+function szN(v) { return Number(v || 0).toLocaleString('ja-JP'); }
+function szGuests() {
+  var n = 0;
+  Object.keys(form.rooms).forEach(function (id) { n += Number(form.rooms[id]) || 0; var k = form.kids && form.kids[id]; if (k) n += (k.e || 0) + (k.p || 0) + (k.s || 0); });
+  return n;
+}
+function szPrice(k, p) {
+  var P = rangeSauna.price;
+  if (k <= 0 || p <= 0) return 0;
+  var one = p === 1 ? P.g1s : P.g1 * p, two = p === 1 ? P.g2s : P.g2 * p;
+  return Math.floor(k / 2) * two + (k % 2) * one;
+}
+function szAllowed(s, d) { return s.guest === 'same' ? (form.arr <= d && d < form.dep) : (form.arr < d && d <= form.dep); }
+function renderSauna() {
+  var el = document.getElementById('saunaCard');
+  if (!el) return;
+  var S = sz();
+  if (!rangeSauna || !rangeSauna.open || !form.arr || !form.dep || form.dep <= form.arr) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.style.display = '';
+  var h = '<h2>' + esc(szt('title')) + '</h2><p class="note">' + esc(szt('lead')) + '</p>' +
+    '<label class="agree"><input type="checkbox"' + (S.on ? ' checked' : '') + ' onchange="szToggle(this.checked)"> <span>' + esc(szt('want')) + '</span></label>';
+  if (S.on) {
+    var max = szMax(), rows = '', any = false;
+    for (var d = form.arr; d <= form.dep; d = addDays(d, 1)) {
+      var day = d;
+      var cells = rangeSauna.slots.filter(function (s) { return szAllowed(s, day); }).map(function (s) {
+        var v = (rangeSauna.avail[day] || {})[s.k] || '×';
+        var on = S.picks.some(function (p) { return p.date === day && p.k === s.k; });
+        if (v === '○') any = true;
+        var dis = !on && (v !== '○' || S.picks.length >= max);
+        return '<button type="button" class="sub" style="margin:3px;min-width:96px;' + (on ? 'background:var(--green);color:#fff;' : '') + (dis ? 'opacity:.4;cursor:default;' : '') + '"' +
+          (dis ? ' disabled' : '') + ' onclick="szPick(\'' + day + '\',\'' + s.k + '\')">' + esc(s.label) + ' ' + (on ? '✓' : v) + '</button>';
+      }).join('');
+      if (!cells) continue;
+      var tag = day === form.arr ? szt('arrDay') : (day === form.dep ? szt('depDay') : '');
+      rows += '<div style="margin:8px 0"><div class="f">' + esc(fmtDay(day)) + (tag ? (lang === 'en' ? ' (' + esc(tag) + ')' : '（' + esc(tag) + '）') : '') + '</div>' + cells + '</div>';
+    }
+    h += '<p class="note">' + esc(szt('limit').replace('{n}', max).replace('{c}', S.picks.length)) + '</p>' +
+      (any || S.picks.length ? rows + '<p class="note">' + esc(szt('legend')) + '</p>' : '<p class="note">' + esc(szt('none')) + '</p>');
+    var cap = Math.min(rangeSauna.cap || 8, Math.max(1, szGuests())), o = '<option value="0"></option>';
+    if (S.people > cap) S.people = cap;
+    for (var i = 1; i <= cap; i++) o += '<option value="' + i + '"' + (S.people === i ? ' selected' : '') + '>' + i + '</option>';
+    h += '<div style="margin-top:8px"><label class="f">' + esc(szt('people')) + '</label><select onchange="sz().people=Number(this.value);renderSauna()">' + o + '</select></div>';
+    var P = rangeSauna.price;
+    h += '<p class="note">' + esc(szt('priceNote').replace('{g2}', szN(P.g2)).replace('{g1}', szN(P.g1)).replace('{g2s}', szN(P.g2s)).replace('{g1s}', szN(P.g1s))) + '</p>';
+    var tot = szPrice(S.picks.length, S.people);
+    h += '<div class="f" style="margin-top:6px">' + esc(szt('price')) + '：' + (tot ? yen(tot) : '-') + '</div>';
+  }
+  el.innerHTML = h;
+}
+function szToggle(on) { sz().on = on; renderSauna(); }
+function szPick(d, k) {
+  var S = sz(), at = -1;
+  S.picks.forEach(function (p, j) { if (p.date === d && p.k === k) at = j; });
+  if (at >= 0) S.picks.splice(at, 1); else if (S.picks.length < szMax()) S.picks.push({ date: d, k: k });
+  renderSauna();
+}
+
 function updateEst() {
   var el = document.getElementById('est');
   if (!el) return;
@@ -470,19 +551,25 @@ function send() {
   if (!form.name.trim()) { err.textContent = t('errName'); return; }
   if (form.phone.replace(/\D/g, '').length < 10) { err.textContent = t('errPhone'); return; }
   if (!form.agree) { err.textContent = t('errAgree'); return; }
+  var S = sz(), saunaReq;
+  if (S.on && rangeSauna && rangeSauna.open) {
+    if (!S.picks.length) { err.textContent = szt('errPick'); return; }
+    if (!S.people) { err.textContent = szt('errPeople'); return; }
+    saunaReq = { slots: S.picks, people: S.people };
+  }
   var btn = document.getElementById('send');
   btn.disabled = true;
   btn.textContent = t('sending');
   google.script.run.withSuccessHandler(function (res) {
     if (!res.ok) { btn.disabled = false; btn.textContent = t('submit'); err.textContent = res.error; if (form.arr && form.dep) loadRange(); return; }
     document.getElementById('app').innerHTML = '<div class="card done"><h2>' + esc(t('doneTitle')) + '</h2><p>' + esc(t('doneBody')) + '<b>' + esc(res.id) + '</b></p>' +
-      '<button class="sub" onclick="resetForm()">' + esc(t('again')) + '</button></div>';
+      (res.sauna ? '<p>' + esc(szt('done')) + '</p>' : '') + '<button class="sub" onclick="resetForm()">' + esc(t('again')) + '</button></div>';
     window.scrollTo(0, 0);
   }).withFailureHandler(function () { btn.disabled = false; btn.textContent = t('submit'); err.textContent = t('errNet'); })
     .createRequest({ lang: lang, device: deviceId, arr: form.arr, dep: form.dep, roomAdults: form.rooms, pets: form.pets, petKind: form.petKind,
       roomKids: cfg.kidsRules ? roomKidsPayload() : undefined, preNoMeal: !!(cfg.kidsRules && kidTotals().s && !form.coMeal),
       infants: kidTotals().i, preschool: kidTotals().p + kidTotals().s, elementary: kidTotals().e, plan: form.plan, plans: stayPlans, name: form.name, kana: form.kana,
-      phone: form.phone, email: form.email, contact: form.contact, note: form.note, agree: form.agree });
+      phone: form.phone, email: form.email, contact: form.contact, note: form.note, agree: form.agree, sauna: saunaReq });
 }
 function roomKidsPayload() {
   var o = {};
@@ -491,7 +578,7 @@ function roomKidsPayload() {
 }
 function resetForm() {
   form.kids = {}; form.coMeal = true;
-  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null;
+  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null; form.sauna = null; rangeSauna = null;
   render(); loadGrid();
 }
 </script>
