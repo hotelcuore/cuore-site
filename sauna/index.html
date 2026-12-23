@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE URABANDAI SAUNA｜曽原湖のほとりの薪サウナ｜Lakeside Hotel Cuore（裏磐梯）</title>
+<meta name="description" content="曽原湖のほとり、湖まで三歩の薪サウナ。1枠1組の貸切、セルフロウリュ、水風呂は目の前の湖。冬は凍った湖へ入るアヴァント。ご宿泊でも日帰りでも。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@500;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1514;color:#e9ece8;font-family:"Manrope","Zen Kaku Gothic New",sans-serif;line-height:1.9;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.min{font-family:"Zen Old Mincho",serif;font-weight:500}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
+.narrow{max-width:640px;margin:0 auto;padding:0 clamp(20px,5vw,32px)}
+.en{font-family:"Manrope",sans-serif;letter-spacing:.32em;font-size:11px;text-transform:uppercase;color:#a9b8b4}
+
+/* header */
+.top{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,5vw,48px)}
+.top a{text-decoration:none}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:"Zen Old Mincho",serif;font-weight:500;font-size:26px}
+.brand span{font-size:10px;letter-spacing:.1em;opacity:.8}
+.top nav{display:flex;gap:18px;font-size:13px;align-items:center}
+.top nav a{opacity:.9}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(10,14,13,.85) 100%)}
+.hero .cap{position:absolute;left:0;right:0;bottom:clamp(64px,12vh,120px);z-index:2;text-align:center;padding:0 20px}
+.hero h1{margin:14px 0 12px;font-size:clamp(30px,5.2vw,54px);letter-spacing:.06em;line-height:1.5}
+.hero p{margin:0;font-size:15px;opacity:.9}
+@media(max-width:600px){.lead p{font-size:14px;letter-spacing:-.01em}}
+@media(min-width:901px){.hero h1{font-size:clamp(30px,3.1vw,44px)}.hero .cap{bottom:64px;text-align:left;left:clamp(32px,6vw,96px);right:auto;max-width:640px;padding:0}.hero img{object-position:50% 48%}}
+/* gallery */
+.gal{padding:clamp(56px,8vw,96px) 0}
+.gal .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 clamp(20px,5vw,56px) 8px;scrollbar-width:thin}
+.gal figure{margin:0;flex:none;scroll-snap-align:start;height:min(62vh,520px)}
+.gal img{height:100%;width:auto;object-fit:cover}
+.gal .nav{display:flex;justify-content:space-between;align-items:end;padding:0 clamp(20px,5vw,56px);margin-bottom:24px}
+.gal .nav h2{font-size:clamp(22px,3vw,30px);margin:12px 0 0}
+.gal button{all:unset;cursor:pointer;width:44px;height:44px;border:1px solid rgba(233,236,232,.4);display:inline-grid;place-items:center;margin-left:8px;font-size:18px}
+.gal button:focus-visible{outline:2px solid #e9ece8}
+.scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:2;font-size:10px;letter-spacing:.3em;opacity:.7}
+
+/* sections */
+section{padding:clamp(80px,12vw,150px) 0}
+.lead h2{font-size:clamp(24px,3.4vw,34px);line-height:1.7;margin:16px 0 28px;letter-spacing:.04em}
+.lead p{margin:0 0 1.6em;color:#cdd5d1;font-size:16px;line-height:2.1}
+.lead .sign{margin:40px 0 0;text-align:right;font-size:13px;letter-spacing:.12em;color:#a9b8b4}
+.full{position:relative}
+.full img{width:100%;height:min(88vh,900px);object-fit:cover}
+.full figcaption{position:absolute;left:clamp(20px,5vw,56px);bottom:24px;font-size:12px;letter-spacing:.12em;opacity:.85}
+
+/* ritual */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:48px}
+.step img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.step .n{font-family:"Manrope";font-size:11px;letter-spacing:.3em;color:#a9b8b4;margin:16px 0 4px}
+.step h3{margin:0 0 6px;font-size:19px}
+.step p{margin:0;font-size:14px;color:#c2cbc7;line-height:1.8}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* avanto */
+.avanto{position:relative;padding:0;min-height:100svh;display:flex;align-items:flex-end}
+.avanto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.avanto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,14,0) 30%,rgba(8,12,14,.88) 100%);z-index:1}
+.avanto .in{position:relative;z-index:2;padding:0 0 clamp(64px,10vw,120px)}
+.avanto h2{font-size:clamp(28px,4.4vw,46px);margin:14px 0 18px;letter-spacing:.06em;line-height:1.5}
+.avanto p{max-width:560px;color:#dfe5e2;margin:0 0 1em}
+.tag{display:inline-block;border:1px solid rgba(255,255,255,.5);padding:4px 14px;font-size:13px;letter-spacing:.08em}
+
+/* seasons */
+.seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:48px}
+.season{position:relative}
+.season img{aspect-ratio:3/4;object-fit:cover;width:100%}
+.season div{position:absolute;inset:auto 0 0 0;padding:28px 18px 18px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7))}
+.season h3{margin:0;font-size:18px}
+.season p{margin:4px 0 0;font-size:13px;color:#d4dbd8;line-height:1.7}
+@media(max-width:900px){.seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* info */
+.info{background:#f4f2ed;color:#1b2422}
+.info .en{color:#6d7a77}
+.info h2{font-size:clamp(24px,3vw,32px);margin:12px 0 32px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#d9dcd6;border:1px solid #d9dcd6;margin-bottom:48px}
+.facts div{background:#f4f2ed;padding:22px 18px}
+.facts b{display:block;font-family:"Zen Old Mincho",serif;font-weight:500;font-size:24px;line-height:1.4}
+.facts span{font-size:13px;color:#56625f}
+@media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 8px;border-bottom:1px solid #d9dcd6;vertical-align:top}
+th{font-weight:500;white-space:nowrap}
+td.r{text-align:right;white-space:nowrap}
+.muted{color:#56625f;font-size:13px}
+details{border-top:1px solid #cfd3cd}
+details:last-of-type{border-bottom:1px solid #cfd3cd}
+summary{cursor:pointer;list-style:none;padding:20px 0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;color:#6d7a77}
+details[open] summary::after{content:"−"}
+details .body{padding:0 0 24px}
+details ul{margin:0;padding-left:1.2em}
+details li{margin:0 0 .4em}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.box{background:#fff;padding:22px 20px}
+.box h3{margin:0 0 10px;font-size:16px}
+
+/* booking */
+.book{text-align:center}
+.book h2{font-size:clamp(26px,3.6vw,38px);margin:14px 0 18px;letter-spacing:.04em}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-block;text-decoration:none;padding:16px 30px;font-size:15px;font-weight:600;letter-spacing:.04em;min-width:220px;text-align:center}
+.btn.a{background:#e9ece8;color:#0f1514}
+.btn.b{border:1px solid rgba(233,236,232,.6);color:#e9ece8}
+
+/* sticky */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:1px;background:rgba(15,21,20,.92);backdrop-filter:blur(8px);transform:translateY(100%);transition:transform .3s}
+.sticky.on{transform:none}
+.sticky a{flex:1;text-align:center;padding:15px 8px;text-decoration:none;font-size:14px;font-weight:600}
+.sticky a:first-child{background:#e9ece8;color:#0f1514}
+@media(min-width:901px){.sticky{left:auto;right:24px;bottom:24px;width:420px}}
+
+footer{padding:40px 0 100px;background:#0a0f0e;color:#8fa9a6;font-size:12px;text-align:center}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-bottom:14px;font-size:13px}
+footer a{color:#cfdcda;text-decoration:none}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/"><b>Cuore</b><span>Lakeside Hotel · Urabandai</span></a>
+  <nav aria-label="メニュー"><a href="/experience/">食事・湖</a><a href="/rooms/">客室</a><a href="/reserve/">ご予約</a></nav>
+</header>
+
+<div class="hero">
+  <img src="/assets/sauna/winter-pier.jpg" alt="凍りはじめた曽原湖の桟橋に立ち、雪の磐梯山を眺める人">
+  <div class="cap">
+    <div class="en">The Urabandai Sauna</div>
+    <h1 class="min">曽原湖のほとり、<br>湖まで三歩の薪サウナ。</h1>
+    <p>1組だけの貸切。水風呂は、目の前の湖です。</p>
+  </div>
+  <div class="scroll">SCROLL</div>
+</div>
+
+<section class="lead">
+  <div class="narrow reveal">
+    <div class="en">Our story</div>
+    <h2 class="min">走るのをやめた日</h2>
+    <p>東京にいた頃、僕の手帳に空白はありませんでした。<br>空いた時間があると、なぜか不安になる。そんな毎日でした。</p>
+    <p>コロナ禍で、その手帳が真っ白になりました。<br>休めるはずなのに、休み方がわからない。<br>そんな時、友人がサウナに誘ってくれました。</p>
+    <p>これを、曽原湖でやったらどうなるんだろう。</p>
+    <p>湖のそばにテントを張り、火を入れました。<br>熱くなった体で湖に入り、上がって、椅子に腰を下ろす。<br>風が、湖の上を渡っていきました。</p>
+    <p>最後に空をちゃんと見たのは、いつだっただろう。<br>しばらく、そのまま空を見ていました。<br>ただ座っているだけなのに、これでいいんだと思えたのです。</p>
+    <p>あの日の時間を残したくて、ここに木のサウナを建てました。</p>
+    <p class="min" style="font-size:19px;color:#e9ece8">ここでは少しだけ、立ち止まってみてください。</p>
+    <p class="sign">CUORE　藤野 北斗</p>
+  </div>
+</section>
+
+<figure class="full" id="season" style="margin:0">
+  <img src="/assets/sauna/hut-summer.jpg" alt="磐梯山を背に、湖畔の木立に建つ木造のサウナ小屋" loading="lazy">
+  <figcaption>初夏の朝。サウナ小屋と磐梯山</figcaption>
+</figure>
+
+<section>
+  <div class="wrap">
+    <div class="narrow reveal" style="padding:0">
+      <div class="en">The ritual</div>
+      <h2 class="min" style="font-size:clamp(24px,3.4vw,34px);margin:16px 0 0;line-height:1.7">温まる、湖に入る、風にあたる。<br>それを、くり返すだけ。</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><img src="/assets/sauna/flame.jpg" alt="薪ストーブの丸窓に揺れる炎" loading="lazy"><div class="n">01</div><h3 class="min">薪をくべる</h3><p>熱源は薪ストーブ。火の音を聞きながら、ゆっくり温まります。</p></div>
+      <div class="step reveal"><img src="/assets/sauna/loyly.jpg" alt="薪ストーブの上のサウナストーンに、ひしゃくで水をかける人" loading="lazy"><div class="n">02</div><h3 class="min">ロウリュ</h3><p>熱した石に水をかけて、蒸気を立てるフィンランドの習わし。セルフで楽しめます。</p></div>
+      <div class="step reveal"><img src="/assets/sauna/w-winter-hut.jpg" style="object-position:66% 50%" alt="雪の湖畔に建つサウナ小屋と、すぐ目の前の曽原湖、夕暮れの磐梯山" loading="lazy"><div class="n">03</div><h3 class="min">湖まで三歩</h3><p>サウナ小屋の目の前が、もう湖。扉を出て三歩で、水風呂代わりの曽原湖へ。</p></div>
+      <div class="step reveal"><img src="/assets/sauna/rest-water.jpg" style="object-position:58% 50%" alt="湖を背にリクライニングチェアで水を飲み、休む人" loading="lazy"><div class="n">04</div><h3 class="min">湖を眺めて休む</h3><p>サウナの前のリクライニングチェアで、外の空気にあたります。</p></div>
+    </div>
+  </div>
+</section>
+
+<figure class="full" style="margin:0">
+  <img src="/assets/sauna/rest-pier.jpg" alt="桟橋のリクライニングチェアで、磐梯山と湖を眺めて休む人" loading="lazy">
+  <figcaption>外気浴は、磐梯山を正面に</figcaption>
+</figure>
+
+<section class="gal" aria-label="写真">
+  <div class="nav">
+    <div><div class="en">Moments</div><h2 class="min">ある一日の、サウナの時間。</h2></div>
+    <div><button type="button" id="gp" aria-label="前の写真">←</button><button type="button" id="gn" aria-label="次の写真">→</button></div>
+  </div>
+  <div class="row" id="grow">
+    <figure><img src="/assets/sauna/g-bluehour-pier.jpg" alt="夜明け前の青い時間、静かな湖と桟橋" loading="lazy"></figure>
+    <figure><img src="/assets/sauna/g-stove.jpg" alt="薪ストーブの火の横で、ベンチに腰かける人" loading="lazy"></figure>
+    <figure><img src="/assets/sauna/g-window.jpg" alt="湖が映り込むサウナ小屋の窓と、中に立つ人" loading="lazy"></figure>
+    <figure><img src="/assets/sauna/g-snowmen.jpg" alt="雪の桟橋に並ぶ小さな雪だるまと、夕暮れの磐梯山" loading="lazy"></figure>
+    <figure><img src="/assets/sauna/stars.jpg" alt="湖と磐梯山の上に広がる星空と流れ星" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="avanto" id="avanto">
+  <img src="/assets/sauna/winter-stars.jpg" alt="雪の湖畔の上に広がる天の川と、サウナ小屋" loading="lazy">
+  <div class="wrap in reveal">
+    <div class="en">Avanto · Winter</div>
+    <h2 class="min">冬は、凍った湖へ。</h2>
+    <p>アヴァントは、凍った湖に開けた穴に入るフィンランドの冬の習わしです。曽原湖が凍る1月中旬から3月ごろまで、サウナで温まった体で、氷の湖に入れます。</p>
+    <p class="muted" style="color:#b9c4c0">湖の凍り具合は年や日によって変わります。無理をせず、体調に合わせてお楽しみください。</p>
+    <span class="tag">1月中旬〜3月</span>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="en">Four seasons</div>
+      <h2 class="min" style="font-size:clamp(24px,3.4vw,34px);margin:16px 0 0">季節ごとに、ちがう湖に入る。</h2>
+    </div>
+    <div class="seasons">
+      <div class="season reveal"><img src="/assets/sauna/winter-v.jpg" alt="雪の残る湖畔" loading="lazy"><div><h3 class="min">春</h3><p>雪は4月まで残ります。雪解けの湖も格別です。</p></div></div>
+      <div class="season reveal"><img src="/assets/sauna/hut-summer-v.jpg" alt="新緑の湖畔とサウナ小屋" loading="lazy"><div><h3 class="min">夏</h3><p>新緑の湖へそのまま。磐梯山を正面に。</p></div></div>
+      <div class="season reveal"><img src="/assets/sauna/autumn-mist-v.jpg" alt="朝霧の立つ紅葉の湖と桟橋" loading="lazy"><div><h3 class="min">秋</h3><p>朝霧と紅葉。早朝の枠がおすすめです。</p></div></div>
+      <div class="season reveal"><img src="/assets/sauna/stars.jpg" alt="湖と磐梯山の上に広がる星空と流れ星" loading="lazy"><div><h3 class="min">夜</h3><p>夜の枠は、星空の下で外気浴を。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="info" id="info">
+  <div class="wrap">
+    <div class="en">Information</div>
+    <h2 class="min">貸切のご案内</h2>
+    <div class="facts">
+      <div><b>1組</b><span>1枠1組の完全貸切</span></div>
+      <div><b>8名</b><span>最大人数（9名以上は電話で相談）</span></div>
+      <div><b>1日5枠</b><span>早朝から夜まで</span></div>
+      <div><b>30分前</b><span>ご予約時間の30分前から1号館で受付</span></div>
+    </div>
+
+    <table aria-label="時間枠">
+      <tr><th>早朝</th><td>6:00〜8:30</td><td class="r muted">ご宿泊の方のみ</td></tr>
+      <tr><th>午前</th><td>9:00〜12:00</td><td class="r muted">ご宿泊・日帰り</td></tr>
+      <tr><th>昼</th><td>12:00〜15:00</td><td class="r muted">ご宿泊・日帰り</td></tr>
+      <tr><th>夕方</th><td>15:00〜18:00</td><td class="r muted">ご宿泊・日帰り</td></tr>
+      <tr><th>夜</th><td>19:00〜21:00</td><td class="r muted">ご宿泊の方のみ</td></tr>
+    </table>
+
+    <div style="margin-top:48px">
+      <details open>
+        <summary class="min">料金</summary>
+        <div class="body g2">
+          <div class="box">
+            <h3>ご宿泊の方（1名あたり）</h3>
+            <table>
+              <tr><td>1枠</td><td class="r">3,300円</td></tr>
+              <tr><td>2枠（2日に分けても可）</td><td class="r">5,500円</td></tr>
+              <tr><td>おひとりで 1枠／2枠</td><td class="r">6,600円／11,000円</td></tr>
+            </table>
+            <p class="muted" style="margin:10px 0 0">Webからのお申込は、ご宿泊1泊につき2枠までです。</p>
+          </div>
+          <div class="box">
+            <h3>日帰りの方（1名あたり・1枠）</h3>
+            <table>
+              <tr><td>1名でのご利用</td><td class="r">12,000円</td></tr>
+              <tr><td>2名</td><td class="r">6,700円</td></tr>
+              <tr><td>3〜4名</td><td class="r">6,500円</td></tr>
+              <tr><td>5名以上</td><td class="r">6,000円</td></tr>
+            </table>
+          </div>
+          <p class="muted" style="margin:0">料金はすべて税込。お支払いはクレジットカード・QRコード決済などのキャッシュレスのみです。</p>
+        </div>
+      </details>
+      <details>
+        <summary class="min">貸し出し</summary>
+        <div class="body">
+          <table>
+            <tr><td>サウナハット（要予約）</td><td class="r">550円</td></tr>
+            <tr><td>サウナポンチョ（要予約）</td><td class="r">550円</td></tr>
+            <tr><td>バスタオル</td><td class="r">330円</td></tr>
+            <tr><td>湯浴み着（1着のみ・要予約）</td><td class="r">550円</td></tr>
+          </table>
+          <p class="muted">日帰りの方の料金です。ご宿泊の方は、サウナハットとポンチョのセットが550円、バスタオルは無料です。サンダルとリクライニングチェアはどなたも無料です。</p>
+        </div>
+      </details>
+      <details>
+        <summary class="min">ご利用の前に（利用規約の要点）</summary>
+        <div class="body">
+          <ul>
+            <li>温度と安全の管理は、ご利用の方にお願いしています。薪ストーブは高温になるので、火の扱いに十分ご注意ください。</li>
+            <li>ロウリュは1回にひしゃく1杯まで。温度計が80℃以上のときのロウリュはおやめください。</li>
+            <li>体調に異変を感じたらすぐに中止し、こまめに水分をとってください。</li>
+            <li>ご連絡のない遅刻は、開始から15分でキャンセルになります。火入れ後のキャンセルはキャンセル料をいただきます。</li>
+            <li>道具の破損・紛失は実費をいただきます。ご利用はすべて自己責任でお願いします。</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary class="min">お持ちいただくもの</summary>
+        <div class="body">
+          <ul>
+            <li>水着など、サウナに適した服装（屋外のサウナです）</li>
+            <li>化学繊維の服は火の粉で溶けることがあるので避けてください</li>
+            <li>サウナハット（髪を守るため、おすすめです）</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary class="min">ワンちゃん連れの方へ</summary>
+        <div class="body"><p style="margin:0">サウナの中には入れません。サウナの近くでお待ちいただけます。状況によっては、お車の中でお待ちいただくこともあります。</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap reveal">
+    <div class="en">Reservation</div>
+    <h2 class="min">湖のほとりで、お待ちしています。</h2>
+    <p style="color:#cdd5d1;margin:0">ご宿泊の方は、客室のお申込と一緒にサウナの時間を選べます。</p>
+    <div class="btns">
+      <a class="btn a" href="/reserve/" target="_blank" rel="noopener">泊まってサウナ</a>
+      <a class="btn b" href="/reserve/sauna/" target="_blank" rel="noopener">日帰りで予約</a>
+    </div>
+  </div>
+</section>
+
+<div class="sticky" id="sticky">
+  <a href="/reserve/" target="_blank" rel="noopener">泊まってサウナ</a>
+  <a href="/reserve/sauna/" target="_blank" rel="noopener">日帰りで予約</a>
+</div>
+
+<footer>
+  <nav aria-label="サイト内のページ"><a href="/">トップ</a><a href="/rooms/">客室</a><a href="/dogs/">犬と泊まる</a><a href="/experience/">食事・サウナ・湖</a><a href="/tour/">ネイチャーツアー</a><a href="/faq/">よくある質問</a><a href="/privacy/">プライバシーポリシー</a></nav>
+  © 3rd Co., Ltd.
+</footer>
+
+<script>
+(function(){
+  var s=document.getElementById('sticky'),b=document.getElementById('book');
+  function f(){var y=window.scrollY,h=window.innerHeight,r=b.getBoundingClientRect();s.classList.toggle('on',y>h*0.7&&!(r.top<h&&r.bottom>0));}
+  window.addEventListener('scroll',f,{passive:true});f();
+  // 季節で物語の下の写真を入れ替える（12〜3月 冬／4〜8月 初夏／9〜11月 秋）
+  var SEASON={w:['avanto-hole','雪と氷の曽原湖に開けた穴に、肩まで浸かる人。奥に雪の磐梯山','冬は、凍った湖へ。アヴァント（1月中旬〜3月）'],s:['hut-summer','磐梯山を背に、湖畔の木立に建つ木造のサウナ小屋','初夏の朝。サウナ小屋と磐梯山'],a:['autumn-mist','朝霧の立つ紅葉の湖と、桟橋とサウナ小屋','秋の朝。霧の曽原湖とサウナ小屋']};
+  window.setSeason=function(k){var v=SEASON[k],f=document.getElementById('season');if(!v||!f)return;var im=f.querySelector('img');im.src=im.src.replace(/[^/]+\.jpg$/,v[0]+'.jpg');im.alt=v[1];f.querySelector('figcaption').textContent=v[2];};
+  var mo=new Date().getMonth()+1;setSeason(mo>=12||mo<=3?'w':mo<=8?'s':'a');
+  var g=document.getElementById('grow');
+  function step(d){var f=g.querySelector('figure');g.scrollBy({left:d*(f?f.offsetWidth+12:300),behavior:'smooth'});}
+  document.getElementById('gp').addEventListener('click',function(){step(-1);});
+  document.getElementById('gn').addEventListener('click',function(){step(1);});
+  g.addEventListener('keydown',function(e){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+  g.tabIndex=0;
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});}
+  else document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+})();
+</script>
+</body>
+</html>
