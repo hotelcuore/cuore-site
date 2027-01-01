@@ -66,6 +66,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   table.grid th.room small { display: block; color: var(--muted); font-weight: normal; font-size: 11px; }
   table.grid td.o { background: var(--ok); color: var(--green); font-weight: 600; }
   table.grid td.x { background: var(--ng); color: #a8a29a; }
+  table.grid tr.meal th.room { background: #faf7f0; } table.grid td.m { font-weight: 600; } table.grid td.mt { background: #fff6e0; color: #8a6d1f; font-weight: 600; }
+  .plans label.off { opacity: .45; cursor: not-allowed; }
   table.grid th.sat { color: #2b5ea7; } table.grid th.sun { color: #b3261e; }
   .nav { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
   button.btn { background: var(--green); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 15px; cursor: pointer; }
@@ -137,7 +139,7 @@ var I18N = {
     consult: 'この組み合わせをご希望の場合は、お電話（{tel}）でご相談ください。',
     coMeal: '添い寝の未就学児（4才〜）のお食事', coMealYes: 'あり（大人の食事代の50%）', coMealNo: 'なし（素泊まり料金のみ）',
     step3b: '2. ペット', petKind2: '犬種（猫の場合は「猫」）※ペット同伴の場合は必須', errPetKind: 'ペットの種類（犬種）を入力してください。',
-    pet: 'ペット可', noPet: 'ペット不可', cap: '定員', persons: '名', unavailable: 'この日程は満室',
+    pet: 'ペット可', noPet: 'ペット不可', cap: '定員', persons: '名', unavailable: 'この日程は満室', mealA: '会津牛ディナー', mealC: 'カジュアルな夕食', mealLegend: '夕食　○ 受付中　△ 残りわずか　× 満席　素＝素泊まりのみの日', mealNone: '素', planFull: '（ご希望の日程に満席の日があります）', planFew: '（残りわずか）', planNightFull: '満席', casualNote: 'カジュアルな夕食は、主に2号館のダイニングでご用意します（当日の状況により1号館になる場合があります）。会津牛ディナーは1号館のダイニングです。', errMeal: 'ご希望の日程に、選ばれたお食事が満席の日があります。ほかのプランをお選びください。',
     step3: '2. ペット・お子様', pets: 'ペットの頭数', petKind: 'ペットの種類（犬・猫など）', infants: '乳児（3才以下）', preschool: '未就学児（4才〜）', elementary: '小学生',
     petNote: 'ペット同伴の場合、2号館のお部屋は選べません。ペット宿泊費は1頭1泊2,200円です。',
     step4: '4. プラン', plans: { '素泊まり': '素泊まり', '朝食付き': '朝食付き', '2食付き(会津牛)': '2食付き（会津牛ディナー）', '2食付き(カジュアル)': '2食付き（カジュアルな夕食）', '夕食のみ(会津牛)': '夕食のみ（会津牛ディナー）', '夕食のみ(カジュアル)': '夕食のみ（カジュアルな夕食）' },
@@ -169,7 +171,7 @@ var I18N = {
     consult: 'For this combination, please contact us by phone ({tel}).',
     coMeal: 'Meals for bed-sharing preschool children (4-6)', coMealYes: 'Yes (50% of the adult meal price)', coMealNo: 'No (room charge only)',
     step3b: '2. Pets', petKind2: 'Breed (enter "cat" for cats) - required with pets', errPetKind: 'Please enter the breed of your pet.',
-    pet: 'Pets OK', noPet: 'No pets', cap: 'Max', persons: '', unavailable: 'Not available',
+    pet: 'Pets OK', noPet: 'No pets', cap: 'Max', persons: '', unavailable: 'Not available', mealA: 'Aizu beef dinner', mealC: 'Casual dinner', mealLegend: 'Dinner: ○ open  △ few left  × full  RO = room only that day', mealNone: 'RO', planFull: ' (fully booked on some of your dates)', planFew: ' (few left)', planNightFull: 'full', casualNote: 'Casual dinner is mainly served in the dining room of Building 2 (it may be Building 1 depending on the day). The Aizu beef dinner is served in Building 1.', errMeal: 'The selected meal is fully booked on one of your dates. Please choose another plan.',
     step3: '2. Pets & children', pets: 'Number of pets', petKind: 'Type of pet (dog, cat, etc.)', infants: 'Infants (0-3)', preschool: 'Preschool (4-6)', elementary: 'Elementary school',
     petNote: 'Rooms in Building 2 are not available with pets. Pet fee: JPY 2,200 per pet per night.',
     step4: '4. Plan', plans: { '素泊まり': 'Room only', '朝食付き': 'With breakfast', '2食付き(会津牛)': 'Dinner (Aizu beef) & breakfast', '2食付き(カジュアル)': 'Casual dinner & breakfast', '夕食のみ(会津牛)': 'Dinner only (Aizu beef)', '夕食のみ(カジュアル)': 'Casual dinner only' },
@@ -239,9 +241,7 @@ function render() {
       '</div><p class="note">' + esc(t('petNote')) + '</p></div>';
     h += '<div class="card"><h2>' + esc(t('step2')) + '</h2><p class="note">' + esc(t('roomHint')) + '</p><div class="rooms" id="rooms"></div></div>';
   }
-  h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans">' + cfg.plans.map(function (p) {
-    return '<label><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + ' onchange="onPlan(this.value)"> ' + esc(planName(p)) + '</label>';
-  }).join('') + '</div><div id="perNight"></div></div>';
+  h += '<div class="card"><h2>' + esc(t('step4')) + '</h2><div class="plans" id="planBox">' + plansHtml() + '</div><p class="note">' + esc(t('casualNote')) + '</p><div id="perNight"></div></div>';
   h += '<div class="card" id="saunaCard" style="display:none"></div>';
   h += '<div class="card"><h2>' + esc(t('step5')) + '</h2><div class="row">' +
     textField('name', t('name')) + textField('kana', t('kana')) + textField('phone', t('phone'), 'tel') + textField('email', t('email'), 'email') +
@@ -276,17 +276,17 @@ function renderPerNight() {
   var h = '<label class="agree"><input type="checkbox"' + (form.perNight ? ' checked' : '') + ' onchange="togglePerNight(this.checked)"> <span>' + esc(t('perNight')) + '</span></label>';
   if (form.perNight) {
     var ps = [];
-    for (var i = 0; i < n; i++) ps.push(form.plans[i] || form.plan || '');
-    if (form.plan) ps[0] = form.plan;
+    for (var i = 0; i < n; i++) { var v = form.plans[i] || form.plan || ''; ps.push(mealBad(v, addDays(form.arr, i)) ? '' : v); }
+    if (form.plan && !mealBad(form.plan, form.arr)) ps[0] = form.plan;
     form.plans = ps;
     h += '<p class="note">' + esc(t('perNightNote')) + '</p><div class="row">' + ps.map(function (p, i) {
       return '<div><label class="f">' + esc(t('nightN').replace('{n}', i + 1)) + '（' + esc(fmtDay(addDays(form.arr, i))) + '）</label><select onchange="setNightPlan(' + i + ',this.value)">' +
-        '<option value=""></option>' + cfg.plans.map(function (x) { return '<option value="' + esc(x) + '"' + (x === p ? ' selected' : '') + '>' + esc(planName(x)) + '</option>'; }).join('') + '</select></div>';
+        '<option value=""></option>' + cfg.plans.map(function (x) { var bad = mealBad(x, addDays(form.arr, i)); return '<option value="' + esc(x) + '"' + (x === p && !bad ? ' selected' : '') + (bad ? ' disabled' : '') + '>' + esc(planName(x)) + (bad ? '（' + esc(t('planNightFull')) + '）' : '') + '</option>'; }).join('') + '</select></div>';
     }).join('') + '</div>';
   }
   el.innerHTML = h;
 }
-function togglePerNight(on) { form.perNight = on; renderPerNight(); updateEst(); }
+function togglePerNight(on) { form.perNight = on; renderPlans(); updateEst(); }
 function setNightPlan(i, v) {
   form.plans[i] = v;
   if (i === 0 && v) {
@@ -324,6 +324,42 @@ function shiftGrid(n) {
   gridStart = s;
   loadGrid();
 }
+/* 食事の空き（予約システムの「食事の設定」と会津牛の組数から。×の食事は選べない） */
+var rangeMeals = null;
+function mealDinner(p) { return /会津牛/.test(p) ? 'aizu' : /カジュアル/.test(p) ? 'casual' : ''; }
+function mealBad(p, date) {
+  var m = rangeMeals && rangeMeals[date];
+  if (!m || !p) return false;
+  if (m.none && p !== '素泊まり') return true;
+  var dn = mealDinner(p);
+  return (dn === 'aizu' && m.aizu === '×') || (dn === 'casual' && m.casual === '×');
+}
+function planState(p) {
+  var n = stayNights(), bad = false, few = false;
+  for (var i = 0; i < n; i++) {
+    var d = addDays(form.arr, i);
+    if (mealBad(p, d)) bad = true;
+    var m = rangeMeals && rangeMeals[d];
+    if (m && mealDinner(p) === 'aizu' && m.aizu === '△') few = true;
+  }
+  return { bad: bad, few: few };
+}
+function plansHtml() {
+  return cfg.plans.map(function (p) {
+    var st = planState(p), dis = st.bad && !form.perNight;
+    return '<label' + (dis ? ' class="off"' : '') + '><input type="radio" name="plan" value="' + esc(p) + '"' + (form.plan === p ? ' checked' : '') + (dis ? ' disabled' : '') + ' onchange="onPlan(this.value)"> ' +
+      esc(planName(p)) + (st.bad ? esc(t('planFull')) : st.few ? esc(t('planFew')) : '') + '</label>';
+  }).join('');
+}
+function renderPlans() {
+  if (form.plan && !form.perNight && planState(form.plan).bad) form.plan = '';
+  if (form.perNight) form.plans = form.plans.map(function (p, i) { return mealBad(p, addDays(form.arr, i)) ? '' : p; });
+  var el = document.getElementById('planBox');
+  if (el) el.innerHTML = plansHtml();
+  renderPerNight();
+}
+function mealCell(v) { return '<td class="' + (v === '×' ? 'x' : v === '△' ? 'mt' : 'o m') + '">' + v + '</td>'; }
+
 function loadGrid() {
   var el = document.getElementById('grid');
   if (!el) return;
@@ -341,7 +377,12 @@ function loadGrid() {
       h += '<tr><th class="room">' + esc(roomLabel(r)) + '<small>' + esc(r.type) + ' / ' + esc(r.pet ? t('pet') : t('noPet')) + '</small></th>' +
         (d.avail[r.id] || []).map(function (v) { return '<td class="' + (v === '○' ? 'o' : 'x') + '">' + v + '</td>'; }).join('') + '</tr>';
     });
-    el.innerHTML = h + '</table>';
+    if (d.meals) {
+      var past = function (x) { return x < cfg.today || x > cfg.acceptUntil; };
+      h += '<tr class="meal"><th class="room">' + esc(t('mealA')) + '</th>' + d.dates.map(function (x) { var m = d.meals[x] || {}; return past(x) ? '<td class="x">-</td>' : m.none ? '<td class="x">' + esc(t('mealNone')) + '</td>' : mealCell(m.aizu); }).join('') + '</tr>';
+      h += '<tr class="meal"><th class="room">' + esc(t('mealC')) + '</th>' + d.dates.map(function (x) { var m = d.meals[x] || {}; return past(x) ? '<td class="x">-</td>' : m.none ? '<td class="x">' + esc(t('mealNone')) + '</td>' : mealCell(m.casual); }).join('') + '</tr>';
+    }
+    el.innerHTML = h + '</table>' + (d.meals ? '<p class="note">' + esc(t('mealLegend')) + '</p>' : '');
   };
   if (first) { show(first); return; }
   google.script.run.withSuccessHandler(show).withFailureHandler(function () { el.textContent = t('errNet'); }).getAvailability(gridStart, 14);
@@ -362,6 +403,8 @@ function onDates() {
   updateNights();
   renderPerNight();
   rangeAvail = null;
+  rangeMeals = null;
+  renderPlans();
   renderRooms();
   if (form.arr && form.dep) loadRange();
 }
@@ -375,6 +418,8 @@ function loadRange() {
   google.script.run.withSuccessHandler(function (d) {
     rangeAvail = {};
     rangeSauna = d.sauna || null;
+    rangeMeals = d.meals || null;
+    renderPlans();
     sz().picks = sz().picks.filter(function (p) { return rangeSauna && rangeSauna.avail && rangeSauna.avail[p.date] && rangeSauna.avail[p.date][p.k] === '○' && p.date >= form.arr && p.date <= form.dep; });
     Object.keys(d.avail).forEach(function (id) { rangeAvail[id] = d.avail[id].every(function (v) { return v === '○'; }); });
     Object.keys(form.rooms).forEach(function (id) { if (!rangeAvail[id]) { delete form.rooms[id]; delete form.kids[id]; } });
@@ -569,6 +614,7 @@ function send() {
   form.agree = document.getElementById('agree').checked;
   if (!form.arr || !form.dep || form.dep <= form.arr) { err.textContent = t('errDates'); return; }
   if (!Object.keys(form.rooms).length) { err.textContent = t('errRoom'); return; }
+  if (plansForStay().some(function (p, i) { return mealBad(p, addDays(form.arr, i)); })) { err.textContent = t('errMeal'); return; }
   if (cfg.kidsRules) {
     if (form.pets > 0 && !String(form.petKind || '').trim()) { err.textContent = t('errPetKind'); return; }
     var badRoom = cfg.rooms.filter(function (r) { return form.rooms[r.id] && ruleErr(r); })[0];
@@ -607,7 +653,7 @@ function roomKidsPayload() {
 }
 function resetForm() {
   form.kids = {}; form.coMeal = true;
-  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null; form.sauna = null; rangeSauna = null;
+  form.arr = ''; form.dep = ''; form.rooms = {}; form.note = ''; form.agree = false; form.perNight = false; form.plans = []; rangeAvail = null; form.sauna = null; rangeSauna = null; rangeMeals = null;
   render(); loadGrid();
 }
 </script>
